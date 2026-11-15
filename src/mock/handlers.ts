@@ -42,8 +42,8 @@ const mockImportErrors = {
 
 export const handlers = [
   // Health check endpoints (for HealthDashboard tests)
-  // Use relative URLs to match component behavior in dev mode (import.meta.env.DEV === true)
-  http.get('/health', () => {
+  // Use /api prefix to match component behavior in dev mode (goes through Vite proxy)
+  http.get('/api/health', () => {
     return HttpResponse.json({
       status: 'ok',
       timestamp: new Date().toISOString(),
@@ -52,7 +52,7 @@ export const handlers = [
     });
   }),
 
-  http.get('/health/db', () => {
+  http.get('/api/health/db', () => {
     return HttpResponse.json({
       status: 'ok',
       timestamp: new Date().toISOString(),

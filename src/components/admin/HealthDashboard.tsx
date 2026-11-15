@@ -11,7 +11,12 @@ import {
   ChevronDown,
   ChevronUp,
 } from 'lucide-react';
-import type { HealthCheck, HealthDb } from '../../lib/schemas';
+import {
+  HealthCheckSchema,
+  HealthDbSchema,
+  type HealthCheck,
+  type HealthDb,
+} from '../../lib/schemas';
 
 const HISTORY_KEY = 'health-check-history';
 const MAX_HISTORY_ENTRIES = 50;
@@ -110,7 +115,7 @@ export const HealthDashboard: React.FC<HealthDashboardProps> = ({
 }) => {
   console.log('[HealthDashboard] Component rendered');
   const isDev = import.meta.env.DEV;
-  const baseUrl = isDev ? '' : import.meta.env.VITE_API_BASE_URL;
+  const baseUrl = isDev ? '/api' : import.meta.env.VITE_API_BASE_URL;
   console.log(
     '[HealthDashboard] VITE_API_BASE_URL at render:',
     baseUrl || '(using relative URLs in dev)'
@@ -150,7 +155,7 @@ export const HealthDashboard: React.FC<HealthDashboardProps> = ({
     try {
       // Use relative URLs in dev (goes through Vite proxy), absolute in prod
       const isDev = import.meta.env.DEV;
-      const baseUrl = isDev ? '' : import.meta.env.VITE_API_BASE_URL;
+      const baseUrl = isDev ? '/api' : import.meta.env.VITE_API_BASE_URL;
       console.log('[HealthDashboard] baseUrl:', baseUrl || '(using relative URLs in dev)');
       if (!baseUrl && !isDev) {
         throw new Error('VITE_API_BASE_URL is not configured');
@@ -169,7 +174,8 @@ export const HealthDashboard: React.FC<HealthDashboardProps> = ({
 
       if (apiResponse.status === 'fulfilled') {
         if (apiResponse.value.ok) {
-          newApiHealth = (await apiResponse.value.json()) as HealthCheck;
+          const parsed = HealthCheckSchema.safeParse(await apiResponse.value.json());
+          if (parsed.success) newApiHealth = parsed.data;
         } else {
           hasError = true;
           errorMessages.push(`API health check failed: ${apiResponse.value.status}`);
@@ -183,7 +189,8 @@ export const HealthDashboard: React.FC<HealthDashboardProps> = ({
 
       if (dbResponse.status === 'fulfilled') {
         if (dbResponse.value.ok) {
-          newDbHealth = (await dbResponse.value.json()) as HealthDb;
+          const parsed = HealthDbSchema.safeParse(await dbResponse.value.json());
+          if (parsed.success) newDbHealth = parsed.data;
         } else {
           hasError = true;
           errorMessages.push(`DB health check failed: ${dbResponse.value.status}`);
@@ -192,7 +199,7 @@ export const HealthDashboard: React.FC<HealthDashboardProps> = ({
       } else {
         hasError = true;
         errorMessages.push(`DB health check network error: ${dbResponse.reason}`);
-        console.warn('DB health check network error:', dbResponse.reason);
+        console.warn('DB health check network error:', apiResponse.reason);
       }
 
       // Set error state if any health check failed
