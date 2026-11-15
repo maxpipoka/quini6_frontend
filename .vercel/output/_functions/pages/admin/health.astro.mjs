@@ -1,12 +1,13 @@
-;!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="4d6ad15d-79fa-4dab-8fa7-fe18f03e0af4",e._sentryDebugIdIdentifier="sentry-dbid-4d6ad15d-79fa-4dab-8fa7-fe18f03e0af4")}catch(e){}}();import '../../chunks/page-ssr_BYVxSAJg.mjs';
+;!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="2ec70f8d-2dce-47fb-898e-73b3b53b4800",e._sentryDebugIdIdentifier="sentry-dbid-2ec70f8d-2dce-47fb-898e-73b3b53b4800")}catch(e){}}();/* empty css                                              */
+import '../../chunks/sentry.server.config_BR5KkqUU.mjs';
+import '../../chunks/_sentry-release-injection-file_BHO-pfg3.mjs';
 import { e as createAstro, f as createComponent, k as renderComponent, r as renderTemplate, m as maybeRenderHead } from '../../chunks/astro/server_Cs7eO85N.mjs';
 import 'piccolore';
 import { $ as $$Layout } from '../../chunks/Layout_DOULEXLA.mjs';
 import { jsxs, jsx, Fragment } from 'react/jsx-runtime';
 import { useState, useEffect, useCallback } from 'react';
 import { Activity, RefreshCw, XCircle, Server, Database, ChevronUp, ChevronDown, Clock, AlertCircle, CheckCircle } from 'lucide-react';
-import { H as HealthCheckSchema, b as HealthDbSchema } from '../../chunks/schemas_C8UCU6uJ.mjs';
-import '../../chunks/_sentry-release-injection-file_ccb94ea1.mjs';
+import { H as HealthCheckSchema, b as HealthDbSchema } from '../../chunks/schemas_BHZVhgcv.mjs';
 export { renderers } from '../../renderers.mjs';
 
 const HISTORY_KEY = "health-check-history";

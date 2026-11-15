@@ -1,6 +1,6 @@
-;!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="e74af6b7-1a75-448f-8dba-9dde7f11d8f0",e._sentryDebugIdIdentifier="sentry-dbid-e74af6b7-1a75-448f-8dba-9dde7f11d8f0")}catch(e){}}();import { renderers } from './renderers.mjs';
+;!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="31c04f01-bee7-4eb1-96b8-d9c4e28830c8",e._sentryDebugIdIdentifier="sentry-dbid-31c04f01-bee7-4eb1-96b8-d9c4e28830c8")}catch(e){}}();import { renderers } from './renderers.mjs';
 import { c as createExports, s as serverEntrypointModule } from './chunks/_@astrojs-ssr-adapter_CEegRrGZ.mjs';
-import { manifest } from './manifest_tXtX5q2p.mjs';
+import { manifest } from './manifest_CCoaSqmG.mjs';
 
 const serverIslandMap = new Map();;
 
@@ -73,7 +73,7 @@ const _manifest = Object.assign(manifest, {
     middleware: () => import('./_astro-internal_middleware.mjs')
 });
 const _args = {
-    "middlewareSecret": "9c5cdf77-45cd-419d-9626-35cf67616805",
+    "middlewareSecret": "d5708e24-c169-40bf-8048-dc70f2e53aa7",
     "skewProtection": false
 };
 const _exports = createExports(_manifest, _args);

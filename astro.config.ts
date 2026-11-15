@@ -46,9 +46,9 @@ export default defineConfig({
     tailwind(),
     react(),
     sentry({
-      dsn: import.meta.env.VITE_SENTRY_DSN,
-      // Only enable Sentry in production
-      enabled: import.meta.env.PROD,
+      org: 'quini6',
+      project: 'quini6-frontend',
+      // DSN and enabled are configured in sentry.client.config.ts / sentry.server.config.ts
     }),
     sitemap({
       // Custom filter to include all public pages and draw detail pages
