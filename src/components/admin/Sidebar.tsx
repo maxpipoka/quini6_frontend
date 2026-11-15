@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useContext } from 'react';
 import {
   LayoutDashboard,
   Settings,
@@ -7,6 +7,7 @@ import {
   ChevronRight,
   Activity,
 } from 'lucide-react';
+import { AuthContext } from '@/lib/auth/AuthProvider';
 
 interface SidebarProps {
   isCollapsed?: boolean;
@@ -23,7 +24,7 @@ const AUTH_NAV_ITEMS = [{ href: '/admin/health', label: 'Salud del sistema', ico
 export function Sidebar({ isCollapsed = false, onToggle }: SidebarProps) {
   const [collapsed, setCollapsed] = useState(isCollapsed);
   const [currentPath, setCurrentPath] = useState('');
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const { user, isLoading } = useContext(AuthContext);
   const STORAGE_KEY = 'sidebar-collapsed';
 
   useEffect(() => {
@@ -32,25 +33,6 @@ export function Sidebar({ isCollapsed = false, onToggle }: SidebarProps) {
       setCollapsed(saved === 'true');
     }
     setCurrentPath(window.location.pathname);
-    // Check auth state from window
-    setIsAuthenticated(!!(window as unknown as { __AUTH_USER__?: unknown }).__AUTH_USER__);
-  }, []);
-
-  // Listen for auth changes
-  useEffect(() => {
-    const checkAuth = () => {
-      setIsAuthenticated(!!(window as unknown as { __AUTH_USER__?: unknown }).__AUTH_USER__);
-    };
-
-    // Check on mount and when window events fire
-    checkAuth();
-    window.addEventListener('storage', checkAuth);
-    window.addEventListener('focus', checkAuth);
-
-    return () => {
-      window.removeEventListener('storage', checkAuth);
-      window.removeEventListener('focus', checkAuth);
-    };
   }, []);
 
   const toggle = () => {
@@ -92,7 +74,7 @@ export function Sidebar({ isCollapsed = false, onToggle }: SidebarProps) {
   }
 
   // Combine nav items based on auth state
-  const navItems = [...NAV_ITEMS, ...(isAuthenticated ? AUTH_NAV_ITEMS : [])];
+  const navItems = [...NAV_ITEMS, ...(user ? AUTH_NAV_ITEMS : [])];
 
   return (
     <aside

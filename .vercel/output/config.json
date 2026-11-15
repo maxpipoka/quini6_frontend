@@ -1,0 +1,132 @@
+{
+	"version": 3,
+	"routes": [
+		{
+			"handle": "filesystem"
+		},
+		{
+			"src": "^/_astro/(.*)$",
+			"headers": {
+				"cache-control": "public, max-age=31536000, immutable"
+			},
+			"continue": true
+		},
+		{
+			"src": "^/_server-islands/([^/]+?)/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/_image/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/404/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/admin/change-password/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/admin/debug-cookies/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/admin/draws/create/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/admin/draws/([^/]+?)/edit/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/admin/draws/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/admin/health/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/admin/imports/upload/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/admin/imports/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/admin/layout/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/admin/login/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/admin/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/api/deploy-hook/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/api/search/exact/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/buscar/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/cookies/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/privacidad/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/sorteos/([^/]+?)/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/sorteos/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/terminos/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/test-fixtures/FileDropzone-visual/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/test-fixtures/ImportHistoryTable-visual/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/test-fixtures/ImportPreviewTable-visual/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/test-fixtures/ImportProgress-visual/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/test-fixtures/Progress-visual/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/.*$",
+			"dest": "_render",
+			"status": 404
+		}
+	]
+}
