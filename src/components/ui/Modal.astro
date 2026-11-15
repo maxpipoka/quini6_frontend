@@ -10,8 +10,10 @@ type ModalSize = 'sm' | 'md' | 'lg';
 
 interface Props {
   isOpen: boolean;
+  id?: string;
   title?: string;
   size?: ModalSize;
+  class?: string;
   closeOnBackdrop?: boolean;
   closeOnEscape?: boolean;
   onClose?: () => void;
@@ -21,8 +23,10 @@ interface Props {
 
 const {
   isOpen,
+  id,
   title,
   size = 'md',
+  class: className = '',
   closeOnBackdrop = true,
   closeOnEscape = true,
   // onClose is handled via custom event in client script
@@ -37,7 +41,7 @@ const {
   ..._rest
 } = Astro.props;
 
-const modalId = `modal-${Math.random().toString(36).slice(2, 9)}`;
+const modalId = id ?? `modal-${Math.random().toString(36).slice(2, 9)}`;
 const titleId = title ? `${modalId}-title` : undefined;
 
 // Size classes
@@ -46,86 +50,94 @@ const sizeClasses = {
   md: 'max-w-lg',
   lg: 'max-w-2xl',
 };
-
-if (!isOpen) {
-  // Render nothing when closed - the portal will handle mounting
-  // But we need to render the portal target
-}
 ---
 
-{
-  isOpen && (
-    <div
-      class="fixed inset-0 z-modal-backdrop flex items-center justify-center p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby={titleId}
-      aria-describedby={ariaDescribedBy}
-      data-modal-root
-      data-close-on-backdrop={closeOnBackdrop}
-      data-close-on-escape={closeOnEscape}
-    >
-      {/* Backdrop */}
-      <div
-        class="absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity duration-200"
-        aria-hidden="true"
-        data-modal-backdrop
-      />
+<div
+  id={modalId}
+  class:list={[
+    'fixed inset-0 z-modal-backdrop flex items-center justify-center p-4',
+    { hidden: !isOpen },
+  ]}
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby={titleId}
+  aria-describedby={ariaDescribedBy}
+  data-modal-root
+  data-close-on-backdrop={closeOnBackdrop}
+  data-close-on-escape={closeOnEscape}
+>
+  {/* Backdrop */}
+  <div
+    class="absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity duration-200"
+    aria-hidden="true"
+    data-modal-backdrop
+  >
+  </div>
 
-      {/* Modal Panel */}
-      <div
-        id={modalId}
-        class={`
-        relative w-full ${sizeClasses[size]}
-        max-h-[90vh] transform animate-fade-in
-        animate-in animate-zoom-in-95 overflow-hidden rounded-xl
-        bg-surface shadow-xl transition-all
-        duration-200 ease-out
-        focus:outline-none
-      `}
-        data-modal-panel
-      >
-        {title && (
-          <header class="flex items-center justify-between border-b border-border px-6 py-4">
-            <h2 id={titleId} class="text-heading-md font-semibold text-text-primary">
-              {title}
-            </h2>
-            <button
-              type="button"
-              class="rounded-lg p-1 text-text-muted transition-colors hover:bg-neutral-100 hover:text-text-primary focus:outline-none focus:ring-2 focus:ring-focus focus:ring-offset-2 dark:hover:bg-neutral-800"
-              aria-label="Cerrar modal"
-              data-modal-close
+  {/* Modal Panel */}
+  <div
+    class:list={[
+      `relative w-full ${sizeClasses[size]}
+      max-h-[90vh] transform animate-fade-in
+      animate-in animate-zoom-in-95 overflow-hidden rounded-xl
+      bg-surface shadow-xl transition-all
+      duration-200 ease-out
+      focus:outline-none`,
+      className,
+    ]}
+    data-modal-panel
+  >
+    {
+      title && (
+        <header class="flex items-center justify-between border-b border-border px-6 py-4">
+          <h2 id={titleId} class="text-heading-md font-semibold text-text-primary">
+            {title}
+          </h2>
+          <button
+            type="button"
+            class="rounded-lg p-1 text-text-muted transition-colors hover:bg-neutral-100 hover:text-text-primary focus:outline-none focus:ring-2 focus:ring-focus focus:ring-offset-2 dark:hover:bg-neutral-800"
+            aria-label="Cerrar modal"
+            data-modal-close
+          >
+            <svg
+              class="size-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
             >
-              <svg
-                class="size-5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              </svg>
-            </button>
-          </header>
-        )}
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        </header>
+      )
+    }
 
-        <div class="max-h-[calc(90vh-80px)] overflow-y-auto px-6 py-4" data-modal-content>
-          <slot />
-        </div>
-      </div>
+    <div class="max-h-[calc(90vh-80px)] overflow-y-auto px-6 py-4" data-modal-content>
+      <slot />
     </div>
-  )
-}
+  </div>
+</div>
 
 <script>
-  // Focus trap implementation
-  var previouslyFocusedElement = null;
-  var focusableElements = [];
+  // Focus trap + open/close management for every modal on the page.
+  // Page scripts open/close modals by toggling the `hidden` class and
+  // dispatching `modal-open` / `modal-close-request` with { id }.
+  let previouslyFocusedElement = null;
+  let activeRoot = null;
+
+  function getModalRoots() {
+    return Array.from(document.querySelectorAll('[data-modal-root]'));
+  }
+
+  function isVisible(root) {
+    return root && !root.classList.contains('hidden');
+  }
 
   function getFocusableElements(container) {
     const selector = [
@@ -143,9 +155,70 @@ if (!isOpen) {
     ); // Only visible elements
   }
 
-  function trapFocus(event) {
+  function initRoot(root) {
+    if (root.dataset.modalReady === 'true') return;
+    root.dataset.modalReady = 'true';
+
+    const closeBtn = root.querySelector('[data-modal-close]');
+    closeBtn?.addEventListener('click', () => closeRoot(root));
+
+    root.addEventListener('click', (event) => {
+      if (root.dataset.closeOnBackdrop !== 'true') return;
+      const panel = root.querySelector('[data-modal-panel]');
+      if (panel && !panel.contains(event.target)) {
+        closeRoot(root);
+      }
+    });
+  }
+
+  function openRoot(root) {
+    initRoot(root);
+    activeRoot = root;
+
+    // Store previously focused element
+    previouslyFocusedElement = document.activeElement;
+
+    // Focus first focusable element or close button
+    const panel = root.querySelector('[data-modal-panel]');
+    if (panel) {
+      const focusableElements = getFocusableElements(panel);
+      const closeBtn = root.querySelector('[data-modal-close]');
+      (focusableElements[0] || closeBtn)?.focus();
+    }
+
+    // Add keydown listener (deduplicated: same function reference)
+    document.addEventListener('keydown', handleKeydown);
+
+    // Prevent body scroll
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeRoot(root) {
+    root.classList.add('hidden');
+
+    if (activeRoot === root) {
+      document.removeEventListener('keydown', handleKeydown);
+
+      // Restore body scroll
+      document.body.style.overflow = '';
+
+      // Return focus to previously focused element
+      previouslyFocusedElement?.focus();
+      previouslyFocusedElement = null;
+      activeRoot = null;
+    }
+
+    // Dispatch custom event for parent to handle
+    document.dispatchEvent(new CustomEvent('modal-close', { detail: { id: root.id } }));
+  }
+
+  function trapFocus(event, root) {
     if (event.key !== 'Tab') return;
 
+    const panel = root.querySelector('[data-modal-panel]');
+    if (!panel) return;
+
+    const focusableElements = getFocusableElements(panel);
     const firstElement = focusableElements[0];
     const lastElement = focusableElements[focusableElements.length - 1];
 
@@ -163,91 +236,33 @@ if (!isOpen) {
   }
 
   function handleKeydown(event) {
-    const modalRoot = document.querySelector('[data-modal-root]');
-    if (!modalRoot) return;
+    if (!activeRoot || activeRoot.classList.contains('hidden')) return;
 
-    const closeOnEscape = modalRoot.dataset.closeOnEscape === 'true';
+    const closeOnEscape = activeRoot.dataset.closeOnEscape === 'true';
     if (closeOnEscape && event.key === 'Escape') {
-      const closeBtn = modalRoot.querySelector('[data-modal-close]');
-      closeBtn?.click();
+      closeRoot(activeRoot);
+      return;
     }
 
-    trapFocus(event);
+    trapFocus(event, activeRoot);
   }
 
-  function handleBackdropClick(event) {
-    const modalRoot = document.querySelector('[data-modal-root]');
-    if (!modalRoot) return;
-
-    const closeOnBackdrop = modalRoot.dataset.closeOnBackdrop === 'true';
-    if (!closeOnBackdrop) return;
-
-    const panel = modalRoot.querySelector('[data-modal-panel]');
-    if (panel && !panel.contains(event.target)) {
-      const closeBtn = modalRoot.querySelector('[data-modal-close]');
-      closeBtn?.click();
-    }
-  }
-
-  function initializeModal() {
-    const modalRoot = document.querySelector('[data-modal-root]');
-    if (!modalRoot) return;
-
-    // Store previously focused element
-    previouslyFocusedElement = document.activeElement;
-
-    // Get focusable elements
-    const panel = modalRoot.querySelector('[data-modal-panel]');
-    if (panel) {
-      focusableElements = getFocusableElements(panel);
-
-      // Focus first focusable element or close button
-      const firstFocusable = focusableElements[0];
-      const closeBtn = modalRoot.querySelector('[data-modal-close]');
-      (firstFocusable || closeBtn)?.focus();
-    }
-
-    // Add event listeners
-    document.addEventListener('keydown', handleKeydown);
-    modalRoot.addEventListener('click', handleBackdropClick);
-
-    // Prevent body scroll
-    document.body.style.overflow = 'hidden';
-  }
-
-  function cleanupModal() {
-    document.removeEventListener('keydown', handleKeydown);
-    const modalRoot = document.querySelector('[data-modal-root]');
-    modalRoot?.removeEventListener('click', handleBackdropClick);
-
-    // Restore body scroll
-    document.body.style.overflow = '';
-
-    // Return focus to previously focused element
-    previouslyFocusedElement?.focus();
-    previouslyFocusedElement = null;
-    focusableElements = [];
-  }
-
-  // Initialize on mount
-  initializeModal();
-
-  // Handle close button
-  const closeBtn = document.querySelector('[data-modal-close]');
-  closeBtn?.addEventListener('click', () => {
-    cleanupModal();
-    // Dispatch custom event for parent to handle
-    document.dispatchEvent(new CustomEvent('modal-close'));
+  // Open requested by page scripts: dispatch `modal-open` with { id }
+  window.addEventListener('modal-open', (event) => {
+    const id = event.detail?.id;
+    const root = (id && document.getElementById(id)) || getModalRoots().find(isVisible);
+    if (root) openRoot(root);
   });
 
-  // Listen for external close requests
-  window.addEventListener(
-    'modal-close-request',
-    () => {
-      cleanupModal();
-    },
-    { once: true }
-  );
+  // Close requested by page scripts: dispatch `modal-close-request` with { id }
+  window.addEventListener('modal-close-request', (event) => {
+    const id = event.detail?.id;
+    const root = id && document.getElementById(id);
+    if (root) closeRoot(root);
+  });
+
+  // Modals rendered open server-side (isOpen={true}) initialize on load
+  getModalRoots().filter(isVisible).forEach(openRoot);
 </script>
 
 <style>

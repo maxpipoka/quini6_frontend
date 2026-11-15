@@ -1,4 +1,4 @@
-import { useState, useEffect, type ChangeEvent } from 'react';
+import { useState, useEffect, useRef, type ChangeEvent } from 'react';
 import { X, Filter, Calendar } from 'lucide-react';
 import { MODALITY_ORDER } from '../../lib/schemas';
 
@@ -12,7 +12,7 @@ export interface DrawFilters {
 
 export interface DrawTableFiltersProps {
   initialFilters?: Partial<DrawFilters>;
-  onFilterChange: (filters: DrawFilters) => void;
+  onFilterChange?: (filters: DrawFilters) => void;
   isLoading?: boolean;
 }
 
@@ -26,9 +26,16 @@ export function DrawTableFilters({
     endDate: initialFilters?.endDate ?? '',
     modality: initialFilters?.modality ?? '',
   });
+  const didMountRef = useRef(false);
 
   useEffect(() => {
-    onFilterChange(filters);
+    onFilterChange?.(filters);
+    // Notify the Astro page script via window event (islands can't receive
+    // function props). Skip the initial mount: the page already fetches on load.
+    if (didMountRef.current) {
+      window.dispatchEvent(new CustomEvent('filters-changed', { detail: filters }));
+    }
+    didMountRef.current = true;
   }, [filters, onFilterChange]);
 
   const handleChange = (field: keyof DrawFilters, value: string) => {
@@ -38,7 +45,7 @@ export function DrawTableFilters({
   const handleClear = () => {
     const cleared: DrawFilters = { startDate: '', endDate: '', modality: '' };
     setFilters(cleared);
-    onFilterChange(cleared);
+    onFilterChange?.(cleared);
   };
 
   const hasActiveFilters = filters.startDate || filters.endDate || filters.modality;

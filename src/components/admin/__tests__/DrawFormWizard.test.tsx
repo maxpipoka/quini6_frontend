@@ -367,4 +367,67 @@ describe('DrawFormWizard', () => {
       }
     });
   });
+
+  describe('window-event fallbacks (Astro serializes function props as null)', () => {
+    it('dispatches modal-close-request with create-modal id when onCancel is missing', () => {
+      const listener = vi.fn();
+      window.addEventListener('modal-close-request', listener);
+      try {
+        render(<DrawFormWizard />);
+        fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+        expect(listener).toHaveBeenCalledTimes(1);
+        const event = listener.mock.calls[0]![0] as CustomEvent<{ id: string }>;
+        expect(event.detail).toEqual({ id: 'create-modal' });
+      } finally {
+        window.removeEventListener('modal-close-request', listener);
+      }
+    });
+
+    it('dispatches modal-close-request with edit-modal id when editing', () => {
+      const listener = vi.fn();
+      window.addEventListener('modal-close-request', listener);
+      try {
+        render(<DrawFormWizard isEditing />);
+        fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+        expect(listener).toHaveBeenCalledTimes(1);
+        const event = listener.mock.calls[0]![0] as CustomEvent<{ id: string }>;
+        expect(event.detail).toEqual({ id: 'edit-modal' });
+      } finally {
+        window.removeEventListener('modal-close-request', listener);
+      }
+    });
+
+    it('dispatches draw-form-submit when onSubmit is missing', async () => {
+      const listener = vi.fn();
+      window.addEventListener('draw-form-submit', listener);
+      try {
+        render(<DrawFormWizard />);
+
+        await fillCurrentStepNumbers(1);
+        await clickNextAndWaitForStep(2);
+        await fillCurrentStepNumbers(7);
+        await clickNextAndWaitForStep(3);
+        await fillCurrentStepNumbers(13);
+        await clickNextAndWaitForStep(4);
+        await fillCurrentStepNumbers(19, true);
+
+        fireEvent.change(screen.getByLabelText('Número Oficial *'), { target: { value: '123' } });
+        fireEvent.change(screen.getByLabelText('Fecha del Sorteo *'), {
+          target: { value: '2024-01-15T20:00' },
+        });
+
+        await user.click(getSubmitButton());
+
+        expect(listener).toHaveBeenCalledTimes(1);
+        const event = listener.mock.calls[0]![0] as CustomEvent<{
+          data: { officialNumber: number };
+          isEditing: boolean;
+        }>;
+        expect(event.detail.isEditing).toBe(false);
+        expect(event.detail.data.officialNumber).toBe(123);
+      } finally {
+        window.removeEventListener('draw-form-submit', listener);
+      }
+    });
+  });
 });

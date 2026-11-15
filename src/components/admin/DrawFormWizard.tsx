@@ -1,4 +1,4 @@
-import { useReducer, useEffect, type ChangeEvent, type FormEvent } from 'react';
+import { useReducer, useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { ChevronLeft, ChevronRight, Check, AlertCircle, X, Loader2 } from 'lucide-react';
 import { NumberInputField } from './NumberInputField';
 import {
@@ -9,14 +9,17 @@ import {
   type UpdateDrawInput,
   CreateDrawSchema,
   UpdateDrawSchema,
+  toCanonicalModality,
 } from '../../lib/schemas';
 
 export interface DrawFormWizardProps {
   initialData?: Partial<CreateDrawInput>;
   isEditing?: boolean;
   drawId?: string;
-  onSubmit: (data: CreateDrawInput | UpdateDrawInput) => Promise<void>;
-  onCancel: () => void;
+  // Optional: Astro islands serialize function props as null, so pages that
+  // can't pass them rely on the window-event fallbacks below.
+  onSubmit?: (data: CreateDrawInput | UpdateDrawInput) => Promise<void>;
+  onCancel?: () => void;
   isLoading?: boolean;
 }
 
@@ -153,7 +156,7 @@ function reducer(state: WizardState, action: WizardAction): WizardState {
         currentStep: 0,
         steps,
         officialNumber: action.initialData?.officialNumber?.toString() ?? '',
-        drawDate: action.initialData?.drawDate ?? '',
+        drawDate: toLocalDateTimeValue(action.initialData?.drawDate ?? ''),
         officialNumberError: '',
         drawDateError: '',
         submitError: null,
@@ -163,6 +166,16 @@ function reducer(state: WizardState, action: WizardAction): WizardState {
     default:
       return state;
   }
+}
+
+// datetime-local inputs use 'YYYY-MM-DDTHH:mm'; zod/backend expect ISO UTC with Z
+function toLocalDateTimeValue(iso: string): string {
+  return iso.length >= 16 ? iso.slice(0, 16) : iso;
+}
+
+function toIsoUtc(local: string): string {
+  if (!local || local.endsWith('Z')) return local;
+  return /:\d{2}:\d{2}$/.test(local) ? `${local}Z` : `${local}:00Z`;
 }
 
 function getInitialState(initialData?: Partial<CreateDrawInput>): WizardState {
@@ -185,7 +198,7 @@ function getInitialState(initialData?: Partial<CreateDrawInput>): WizardState {
     currentStep: 0,
     steps,
     officialNumber: initialData?.officialNumber?.toString() ?? '',
-    drawDate: initialData?.drawDate ?? '',
+    drawDate: toLocalDateTimeValue(initialData?.drawDate ?? ''),
     officialNumberError: '',
     drawDateError: '',
     submitError: null,
@@ -202,49 +215,90 @@ export function DrawFormWizard({
 }: DrawFormWizardProps) {
   const [state, dispatch] = useReducer(reducer, initialData, getInitialState);
 
-  // Fetch initial data when editing and drawId is provided
+  // Edit requests arrive via the `edit-draw-open` window event (dispatched by
+  // the page script). The token forces a refetch when the modal is reopened.
+  const [editRequest, setEditRequest] = useState<{ id: string; token: number } | null>(
+    drawId ? { id: drawId, token: 0 } : null
+  );
+
   useEffect(() => {
-    if (isEditing && drawId && !initialData) {
-      fetch(`/api/admin/draws/${drawId}`, { credentials: 'include' })
-        .then(async (res) => {
-          if (!res.ok) return null;
-          const json: unknown = await res.json();
-          // Type narrowing for the response data
-          const isValidData =
-            json !== null &&
-            typeof json === 'object' &&
-            'officialNumber' in json &&
-            typeof (json as Record<string, unknown>).officialNumber === 'number' &&
-            'drawDate' in json &&
-            typeof (json as Record<string, unknown>).drawDate === 'string' &&
-            'results' in json &&
-            Array.isArray((json as Record<string, unknown>).results);
-          return isValidData ? json : null;
-        })
-        .then((data) => {
-          if (data) {
-            const typedData = data as {
-              officialNumber: number;
-              drawDate: string;
-              results: { modality: string; numbers: (number | null)[] }[];
-            };
-            const results = typedData.results.map((r) => ({
-              modality: r.modality as Modality,
-              numbers: r.numbers.filter((n): n is number => n !== null),
-            }));
-            dispatch({
-              type: 'RESET',
-              initialData: {
-                officialNumber: typedData.officialNumber,
-                drawDate: typedData.drawDate,
-                results,
-              },
-            });
-          }
-        })
-        .catch((err) => console.error('Failed to fetch draw data:', err));
+    if (!isEditing || initialData) return;
+
+    const onEditOpen = (event: Event) => {
+      const detail = (event as CustomEvent<{ id?: unknown; token?: unknown }>).detail;
+      const { id, token } = detail;
+      if (typeof id === 'string' && id) {
+        setEditRequest({ id, token: typeof token === 'number' ? token : 0 });
+      }
+    };
+
+    window.addEventListener('edit-draw-open', onEditOpen);
+
+    // First open can happen before this island hydrates: the page script
+    // stores the id on the modal element, so pick it up on mount.
+    const domId = document.getElementById('edit-modal')?.dataset.drawId;
+    if (domId) {
+      setEditRequest((prev) => prev ?? { id: domId, token: 0 });
     }
-  }, [isEditing, drawId, initialData]);
+
+    return () => window.removeEventListener('edit-draw-open', onEditOpen);
+  }, [isEditing, initialData]);
+
+  // Fetch draw data whenever a new edit request arrives
+  useEffect(() => {
+    if (!isEditing || !editRequest || initialData) return;
+
+    let cancelled = false;
+
+    fetch(`/api/admin/draws/${editRequest.id}`, { credentials: 'include' })
+      .then(async (res) => {
+        if (!res.ok) throw new Error('Error al cargar sorteo');
+        const json: unknown = await res.json();
+        // Type narrowing for the response data
+        const isValidData =
+          json !== null &&
+          typeof json === 'object' &&
+          'officialNumber' in json &&
+          typeof (json as Record<string, unknown>).officialNumber === 'number' &&
+          'drawDate' in json &&
+          typeof (json as Record<string, unknown>).drawDate === 'string' &&
+          'results' in json &&
+          Array.isArray((json as Record<string, unknown>).results);
+        return isValidData ? json : null;
+      })
+      .then((data) => {
+        if (cancelled || !data) return;
+        const typedData = data as {
+          officialNumber: number;
+          drawDate: string;
+          results: { modality: string; numbers: (number | null)[] }[];
+        };
+        const results = typedData.results.map((r) => ({
+          modality: toCanonicalModality(r.modality),
+          numbers: r.numbers.filter((n): n is number => n !== null),
+        }));
+        dispatch({
+          type: 'RESET',
+          initialData: {
+            officialNumber: typedData.officialNumber,
+            drawDate: typedData.drawDate,
+            results,
+          },
+        });
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        console.error('Failed to fetch draw data:', err);
+        dispatch({
+          type: 'SET_SUBMIT_ERROR',
+          error: err instanceof Error ? err.message : 'Error al cargar sorteo',
+        });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isEditing, editRequest, initialData]);
 
   const currentStepData = state.steps[state.currentStep] ?? initialStepState;
   const isLastStep = state.currentStep === 3;
@@ -285,7 +339,7 @@ export function DrawFormWizard({
 
     const payload = {
       officialNumber: parseInt(state.officialNumber, 10),
-      drawDate: state.drawDate,
+      drawDate: toIsoUtc(state.drawDate),
       results,
     };
 
@@ -300,12 +354,18 @@ export function DrawFormWizard({
       return;
     }
 
-    onSubmit(payload).catch((error: unknown) => {
-      dispatch({
-        type: 'SET_SUBMIT_ERROR',
-        error: error instanceof Error ? error.message : 'Error al guardar el sorteo',
+    if (onSubmit) {
+      onSubmit(payload).catch((error: unknown) => {
+        dispatch({
+          type: 'SET_SUBMIT_ERROR',
+          error: error instanceof Error ? error.message : 'Error al guardar el sorteo',
+        });
       });
-    });
+    } else {
+      window.dispatchEvent(
+        new CustomEvent('draw-form-submit', { detail: { data: payload, isEditing } })
+      );
+    }
   };
 
   const stepIndicators = MODALITY_ORDER.map((modality, index) => {
@@ -458,7 +518,17 @@ export function DrawFormWizard({
       <div className="flex items-center justify-between border-t border-border pt-4">
         <button
           type="button"
-          onClick={onCancel}
+          onClick={() => {
+            if (onCancel) {
+              onCancel();
+            } else {
+              window.dispatchEvent(
+                new CustomEvent('modal-close-request', {
+                  detail: { id: isEditing ? 'edit-modal' : 'create-modal' },
+                })
+              );
+            }
+          }}
           disabled={isLoading}
           className="flex items-center gap-2 rounded-lg px-4 py-2.5 text-text-secondary transition-colors hover:bg-surface hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-50"
         >

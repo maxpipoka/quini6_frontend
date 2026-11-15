@@ -29,13 +29,15 @@ const BackendModalityEnum = z.enum([
   'SIEMPRE_SALE_SEGUNDA',
 ] as const);
 
-export const ModalityEnum = z.union([CanonicalModalityEnum, BackendModalityEnum]).transform((val) => {
-  if (val.startsWith('TRADICIONAL')) return 'TRADICIONAL';
-  if (val.startsWith('LA_SEGUNDA')) return 'LA_SEGUNDA';
-  if (val.startsWith('REVANCHA')) return 'REVANCHA';
-  if (val.startsWith('SIEMPRE_SALE')) return 'SIEMPRE_SALE';
-  return val;
-});
+export const ModalityEnum = z
+  .union([CanonicalModalityEnum, BackendModalityEnum])
+  .transform((val) => {
+    if (val.startsWith('TRADICIONAL')) return 'TRADICIONAL';
+    if (val.startsWith('LA_SEGUNDA')) return 'LA_SEGUNDA';
+    if (val.startsWith('REVANCHA')) return 'REVANCHA';
+    if (val.startsWith('SIEMPRE_SALE')) return 'SIEMPRE_SALE';
+    return val;
+  });
 
 export type Modality = z.infer<typeof ModalityEnum>;
 
@@ -47,6 +49,16 @@ export const MODALITY_LABELS: Record<Modality, string> = {
   REVANCHA: 'Revancha',
   SIEMPRE_SALE: 'Siempre Sale',
 };
+
+/**
+ * Normalizes raw backend modality strings (e.g. "TRADICIONAL_PRIMERA")
+ * to their canonical form ("TRADICIONAL"). Falls back to a cast for
+ * unexpected values so rendering never crashes.
+ */
+export function toCanonicalModality(value: string): Modality {
+  const parsed = ModalityEnum.safeParse(value);
+  return parsed.success ? parsed.data : (value as Modality);
+}
 
 // ============================================================================
 // Number Validation
