@@ -68,14 +68,20 @@ export function Sidebar({ isCollapsed = false, onToggle }: SidebarProps) {
         'X-CSRF-Token': getCsrfToken() ?? '',
       },
     })
-      .then((response) => {
-        if (response.ok) {
-          window.location.href = '/admin/login';
-        } else {
-          window.location.href = '/admin/login';
-        }
+      .then((_response) => {
+        // Clear cookies client-side as fallback (production cross-origin issues)
+        document.cookie =
+          'admin_session=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
+        document.cookie =
+          'csrf_token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
+        window.location.href = '/admin/login';
       })
       .catch(() => {
+        // Clear cookies client-side as fallback
+        document.cookie =
+          'admin_session=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
+        document.cookie =
+          'csrf_token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
         window.location.href = '/admin/login';
       });
   };
