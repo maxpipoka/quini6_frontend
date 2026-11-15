@@ -5,7 +5,7 @@ import { formatDrawNumber } from '../../lib/schemas';
 // Types
 // ============================================================================
 
-export type NumberBallSize = 'sm' | 'md' | 'lg' | 'xl' | '2xl';
+export type NumberBallSize = 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl';
 export type NumberBallVariant = 'primary' | 'secondary' | 'success' | 'warning';
 
 export interface NumberBallProps {
@@ -25,6 +25,7 @@ const sizeClasses: Record<NumberBallSize, string> = {
   lg: 'w-12 h-12 text-lg',
   xl: 'w-20 h-20 text-2xl',
   '2xl': 'w-32 h-32 text-5xl',
+  '3xl': 'w-24 h-24 text-3xl',
 };
 
 const variantClasses: Record<NumberBallVariant, string> = {
