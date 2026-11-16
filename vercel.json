@@ -1,5 +1,11 @@
 {
-  "rewrites": [
-    { "source": "/api/(.*)", "destination": "https://quini6-backend.vercel.app/api/$1" }
-  ]
+  "buildCommand": "npm run build",
+  "outputDirectory": ".vercel/output",
+  "framework": "astro",
+  "functions": {
+    "functions/_render.func/**": {
+      "runtime": "nodejs22.x",
+      "maxDuration": 30
+    }
+  }
 }
