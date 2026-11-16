@@ -7,7 +7,7 @@ import {
   ChevronRight,
   Activity,
 } from 'lucide-react';
-import { AuthContext } from '@/lib/auth/AuthProvider';
+import { useAuth } from '@/lib/auth/AuthProvider';
 
 interface SidebarProps {
   isCollapsed?: boolean;
@@ -24,7 +24,7 @@ const AUTH_NAV_ITEMS = [{ href: '/admin/health', label: 'Salud del sistema', ico
 export function Sidebar({ isCollapsed = false, onToggle }: SidebarProps) {
   const [collapsed, setCollapsed] = useState(isCollapsed);
   const [currentPath, setCurrentPath] = useState('');
-  const { user, isLoading } = useContext(AuthContext);
+  const { user, isLoading, logout } = useAuth();
   const STORAGE_KEY = 'sidebar-collapsed';
 
   useEffect(() => {
@@ -43,35 +43,10 @@ export function Sidebar({ isCollapsed = false, onToggle }: SidebarProps) {
   };
 
   const handleLogout = () => {
-    fetch('/api/admin/auth/logout', {
-      method: 'POST',
-      credentials: 'include',
-      headers: {
-        'X-CSRF-Token': getCsrfToken() ?? '',
-      },
-    })
-      .then((_response) => {
-        // Clear cookies client-side as fallback (production cross-origin issues)
-        document.cookie =
-          'admin_session=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
-        document.cookie =
-          'csrf_token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
-        window.location.href = '/admin/login';
-      })
-      .catch(() => {
-        // Clear cookies client-side as fallback
-        document.cookie =
-          'admin_session=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
-        document.cookie =
-          'csrf_token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
-        window.location.href = '/admin/login';
-      });
+    logout().catch(() => {
+      window.location.href = '/admin/login';
+    });
   };
-
-  function getCsrfToken(): string | null {
-    const match = document.cookie.match(/(?:^|; )csrf_token=([^;]*)/);
-    return match?.[1] ? decodeURIComponent(match[1]) : null;
-  }
 
   // Combine nav items based on auth state
   const navItems = [...NAV_ITEMS, ...(user ? AUTH_NAV_ITEMS : [])];
@@ -105,7 +80,7 @@ export function Sidebar({ isCollapsed = false, onToggle }: SidebarProps) {
       </nav>
 
       <div className="border-t border-border p-4">
-        {!collapsed && (
+        {!collapsed && user && (
           <button
             onClick={handleLogout}
             className="bg-error-500/10 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-text-secondary transition-colors hover:text-error-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-error-500 focus-visible:ring-offset-2"
