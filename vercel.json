@@ -3,7 +3,7 @@
   "outputDirectory": ".vercel/output",
   "framework": "astro",
   "functions": {
-    "functions/_render.func/**": {
+    "_render.func/**": {
       "runtime": "nodejs22.x",
       "maxDuration": 30
     }
