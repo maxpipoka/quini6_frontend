@@ -8,8 +8,5 @@
       "maxDuration": 30
     }
   },
-  "regions": ["iad1"],
-  "build": {
-    "cache": false
-  }
+  "regions": ["iad1"]
 }
