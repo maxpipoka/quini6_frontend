@@ -4,7 +4,7 @@
   "framework": "astro",
   "functions": {
     "functions/_render.func/**": {
-      "runtime": "nodejs22.x",
+      "runtime": "nodejs18.x",
       "maxDuration": 30
     }
   }
