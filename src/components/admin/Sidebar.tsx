@@ -27,13 +27,36 @@ export function Sidebar({ isCollapsed = false, onToggle }: SidebarProps) {
   const { user, isLoading, logout } = useAuth();
   const STORAGE_KEY = 'sidebar-collapsed';
 
-  useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved !== null) {
-      setCollapsed(saved === 'true');
-    }
-    setCurrentPath(window.location.pathname);
-  }, []);
+  // Don't render anything until auth state is resolved
+  if (isLoading) {
+    return (
+      <aside
+        className="fixed inset-y-0 left-0 z-40 border-r border-border bg-surface transition-all duration-300"
+        style={{ width: 'var(--sidebar-width)' }}
+        aria-label="Navegación principal"
+      >
+        <nav className="flex-1 space-y-1 overflow-y-auto p-4" style={{ minWidth: 'var(--sidebar-w-16-width)' }}>
+          <ul className="space-y-1">
+            <li>
+              <div className="flex items-center gap-3 rounded-lg px-3 py-2.5">
+                <div className="size-5 flex-shrink-0" aria-hidden="true" />
+                <div className="h-4 w-24 bg-neutral-200 dark:bg-neutral-700 animate-pulse rounded" />
+              </div>
+            </li>
+            <li>
+              <div className="flex items-center gap-3 rounded-lg px-3 py-2.5">
+                <div className="size-5 flex-shrink-0" aria-hidden="true" />
+                <div className="h-4 w-32 bg-neutral-200 dark:bg-neutral-700 animate-pulse rounded" />
+              </div>
+            </li>
+          </ul>
+        </nav>
+        <div className="border-t border-border p-4">
+          <div className="h-12 w-full bg-neutral-200 dark:bg-neutral-700 animate-pulse rounded" />
+        </div>
+      </aside>
+    );
+  }
 
   const toggle = () => {
     const newCollapsed = !collapsed;
