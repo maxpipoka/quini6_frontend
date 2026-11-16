@@ -9,7 +9,7 @@
     }
   },
   "regions": ["iad1"],
-  "env": {
-    "BUILD_ID": "2026-11-16-v2"
+  "build": {
+    "cache": false
   }
 }
