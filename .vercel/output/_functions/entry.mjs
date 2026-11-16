@@ -1,6 +1,6 @@
-;!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="bd2619f9-90bb-4a21-a5ae-2c6758ceb190",e._sentryDebugIdIdentifier="sentry-dbid-bd2619f9-90bb-4a21-a5ae-2c6758ceb190")}catch(e){}}();import { renderers } from './renderers.mjs';
-import { c as createExports, s as serverEntrypointModule } from './chunks/_@astrojs-ssr-adapter_CEegRrGZ.mjs';
-import { manifest } from './manifest_Dca6Hj6M.mjs';
+;!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="034c2d95-632c-4e1e-8a96-0b783810f629",e._sentryDebugIdIdentifier="sentry-dbid-034c2d95-632c-4e1e-8a96-0b783810f629")}catch(e){}}();import { renderers } from './renderers.mjs';
+import { c as createExports, s as serverEntrypointModule } from './chunks/_@astrojs-ssr-adapter_IVGQ3hx2.mjs';
+import { manifest } from './manifest_Bn8k3SbN.mjs';
 
 const serverIslandMap = new Map();;
 
@@ -73,7 +73,7 @@ const _manifest = Object.assign(manifest, {
     middleware: () => import('./_astro-internal_middleware.mjs')
 });
 const _args = {
-    "middlewareSecret": "0c8fc413-36d9-4c59-b356-439facfe933b",
+    "middlewareSecret": "660a7748-93e6-43b6-b8cf-25ae1193d043",
     "skewProtection": false
 };
 const _exports = createExports(_manifest, _args);

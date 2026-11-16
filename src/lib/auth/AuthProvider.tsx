@@ -15,13 +15,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const refresh = useCallback(async () => {
     if (refreshPromise) return refreshPromise;
 
+    // In development, skip auth check to avoid proxy issues
+    if (import.meta.env.DEV) {
+      setIsLoading(false);
+      refreshPromise = Promise.resolve();
+      return refreshPromise;
+    }
+
     refreshPromise = (async () => {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000);
+
       try {
         const response = await fetch('/api/admin/auth/me', {
           credentials: 'include',
           headers: {
             'X-CSRF-Token': getCsrfToken() ?? '',
           },
+          signal: controller.signal,
         });
 
         if (response.ok) {
@@ -42,6 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           window.__AUTH_USER__ = undefined;
         }
       } finally {
+        clearTimeout(timeoutId);
         setIsLoading(false);
         refreshPromise = null;
       }

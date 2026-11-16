@@ -1,6 +1,6 @@
 ;!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="04555b33-e140-4d77-a526-be4cfe7b4af8",e._sentryDebugIdIdentifier="sentry-dbid-04555b33-e140-4d77-a526-be4cfe7b4af8")}catch(e){}}();import { e as defineMiddleware, s as sequence } from './chunks/render-context_B_AfsvcZ.mjs';
 import * as Sentry from '@sentry/astro';
-import './chunks/_sentry-release-injection-file_DtFQQ-3Q.mjs';
+import './chunks/_sentry-release-injection-file_DexgFDSQ.mjs';
 import 'es-module-lexer';
 import './chunks/astro-designed-error-pages_BfKBjJ1C.mjs';
 import 'piccolore';
