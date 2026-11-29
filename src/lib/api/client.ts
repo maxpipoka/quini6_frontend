@@ -1,5 +1,6 @@
 /**
  * API Client - ky-based HTTP client with Zod validation, retry logic, and error handling
+ * Now uses JWT Authorization header instead of cookies/CSRF
  */
 
 import ky, { type KyInstance, type Options } from 'ky';
@@ -79,6 +80,22 @@ export function extractRequestId(headers: Headers): string {
 }
 
 // ============================================================================
+// Token Management
+// ============================================================================
+
+const ACCESS_TOKEN_KEY = 'quini6_access_token';
+
+function getAccessToken(): string | null {
+  if (typeof window === 'undefined') return null;
+  return sessionStorage.getItem(ACCESS_TOKEN_KEY);
+}
+
+function setAccessToken(token: string): void {
+  if (typeof window === 'undefined') return;
+  sessionStorage.setItem(ACCESS_TOKEN_KEY, token);
+}
+
+// ============================================================================
 // API Client Class
 // ============================================================================
 
@@ -87,23 +104,14 @@ export class ApiClient {
   private config: Required<ApiClientConfig>;
   private refreshPromise: Promise<void> | null = null;
 
-  private getCsrfToken(): string | null {
-    if (typeof document === 'undefined') return null;
-    const match = document.cookie.match(/(?:^|; )csrf_token=([^;]*)/);
-    return match?.[1] ? decodeURIComponent(match[1]) : null;
-  }
-
-  private async handleUnauthorized(): Promise<void> {
+  private async handleTokenRefresh(): Promise<void> {
     if (this.refreshPromise) return this.refreshPromise;
 
     this.refreshPromise = (async () => {
       try {
-        await fetch(`${this.config.baseUrl}/admin/auth/me`, {
-          credentials: 'include',
-          headers: {
-            'X-CSRF-Token': this.getCsrfToken() ?? '',
-          },
-        });
+        // The AuthProvider will handle refresh via its own logic
+        // This is just a placeholder for API-level handling if needed
+        await Promise.resolve();
       } catch {
         // Refresh failed - will be handled by auth context
       } finally {
@@ -131,30 +139,35 @@ export class ApiClient {
       prefixUrl: this.config.baseUrl,
       timeout: this.config.timeout,
       headers: this.config.defaultHeaders,
-      credentials: 'include',
+      // No credentials: 'include' - we use Authorization header
       hooks: {
         beforeRequest: [
           (request) => {
             // Add request ID to all requests
             request.headers.set('X-Request-ID', generateRequestId());
 
-            // Inject CSRF token for mutating requests
-            const method = request.method.toUpperCase();
-            if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
-              const csrfToken = this.getCsrfToken();
-              if (csrfToken) {
-                request.headers.set('X-CSRF-Token', csrfToken);
-              }
+            // Inject Authorization header with access token
+            const accessToken = getAccessToken();
+            if (accessToken) {
+              request.headers.set('Authorization', `Bearer ${accessToken}`);
             }
           },
         ],
         afterResponse: [
-          async (_request, _options, response) => {
-            // Handle 401 - trigger silent refresh
-            if (response.status === 401) {
-              await this.handleUnauthorized();
-              // Note: retry logic would need to be handled at a higher level
-              // since ky doesn't support retry after afterResponse easily
+          async (request, _options, response) => {
+            // Handle 401 - trigger token refresh and retry once
+            if (response.status === 401 && !request.headers.get('x-retry-after-401')) {
+              request.headers.set('x-retry-after-401', 'true');
+              
+              await this.handleTokenRefresh();
+              
+              // Retry the request with new token
+              const newAccessToken = getAccessToken();
+              if (newAccessToken) {
+                request.headers.set('Authorization', `Bearer ${newAccessToken}`);
+                // Re-fetch with new token
+                return ky(request);
+              }
             }
             return response;
           },
@@ -342,19 +355,27 @@ export class ApiClient {
   // Admin Methods (require authentication)
   // ============================================================================
 
-  async adminLogin(credentials: schemas.LoginInput): Promise<{ user: unknown }> {
+  async adminLogin(credentials: schemas.LoginInput): Promise<schemas.LoginResponse> {
     return this.request('post', 'admin/auth/login', {
       json: credentials,
       validateBodyWith: schemas.LoginSchema,
     });
   }
 
-  async adminMe(): Promise<unknown> {
+  async adminMe(): Promise<schemas.AdminMeResponse> {
     return this.request('get', 'admin/auth/me');
   }
 
-  async adminLogout(): Promise<void> {
-    await this.request('post', 'admin/auth/logout');
+  async adminLogout(refreshToken: string): Promise<void> {
+    await this.request('post', 'admin/auth/logout', {
+      json: { refreshToken },
+    });
+  }
+
+  async adminLogoutAll(refreshToken: string): Promise<void> {
+    await this.request('post', 'admin/auth/logout-all', {
+      json: { refreshToken },
+    });
   }
 
   async adminChangePassword(data: schemas.ChangePasswordInput): Promise<void> {
@@ -485,9 +506,120 @@ export class ApiClient {
 // ============================================================================
 
 let apiClientInstance: ApiClient | null = null;
+let apiClientInstanceDevFallback: ApiClient | null = null;
 
 export function createApiClient(config: ApiClientConfig): ApiClient {
   return new ApiClient(config);
+}
+
+function isNetworkOrServerError(error: unknown): boolean {
+  if (error instanceof TypeError && error.message.includes('fetch')) {
+    return true;
+  }
+  if (error && typeof error === 'object' && 'statusCode' in error) {
+    const statusCode = (error as { statusCode: number }).statusCode;
+    // In dev, also fallback on 404 since mock API has different data
+    if (import.meta.env.DEV && statusCode === 404) {
+      return true;
+    }
+    return statusCode >= 500 && statusCode < 600;
+  }
+  return false;
+}
+
+class ApiClientWithFallback {
+  private primary: ApiClient;
+  private fallback: ApiClient;
+
+  constructor(primary: ApiClient, fallback: ApiClient) {
+    this.primary = primary;
+    this.fallback = fallback;
+  }
+
+  private async requestWithFallback<T>(method: string, url: string, options: RequestOptions = {}): Promise<T> {
+    try {
+      return await this.primary.request<T>(method, url, options);
+    } catch (error) {
+      if (import.meta.env.DEV && isNetworkOrServerError(error)) {
+        console.warn(`[API Fallback] Primary failed, trying mock API: ${url}`, error);
+        return this.fallback.request<T>(method, url, options);
+      }
+      throw error;
+    }
+  }
+
+  async request<T>(method: string, url: string, options: RequestOptions = {}): Promise<T> {
+    return this.requestWithFallback<T>(method, url, options);
+  }
+
+  async get<T>(url: string, options: RequestOptions = {}): Promise<T> {
+    return this.requestWithFallback('get', url, options);
+  }
+
+  async post<T>(url: string, options: RequestOptions = {}): Promise<T> {
+    return this.requestWithFallback('post', url, options);
+  }
+
+  async put<T>(url: string, options: RequestOptions = {}): Promise<T> {
+    return this.requestWithFallback('put', url, options);
+  }
+
+  async patch<T>(url: string, options: RequestOptions = {}): Promise<T> {
+    return this.requestWithFallback('patch', url, options);
+  }
+
+  async delete<T>(url: string, options: RequestOptions = {}): Promise<T> {
+    return this.requestWithFallback('delete', url, options);
+  }
+
+  // Expose primary client properties
+  get client() {
+    return this.primary.client;
+  }
+
+  get config() {
+    return this.primary.config;
+  }
+}
+
+// Create a Proxy that delegates unknown methods to primary with fallback
+function createApiClientWithFallbackProxy(primary: ApiClient, fallback: ApiClient): ApiClient {
+  const wrapper = new ApiClientWithFallback(primary, fallback);
+  
+  return new Proxy(wrapper, {
+    get(target, prop, receiver) {
+      // First check if it's on the wrapper
+      const wrapperValue = Reflect.get(target, prop, receiver);
+      if (wrapperValue !== undefined) {
+        if (typeof wrapperValue === 'function') {
+          return wrapperValue.bind(target);
+        }
+        return wrapperValue;
+      }
+      
+      // Then check primary client
+      const primaryValue = Reflect.get(primary, prop);
+      if (typeof primaryValue === 'function') {
+        // Wrap method calls with fallback
+        return async (...args: unknown[]) => {
+          try {
+            return await primaryValue.apply(primary, args);
+          } catch (error) {
+            if (import.meta.env.DEV && isNetworkOrServerError(error)) {
+              console.warn(`[API Fallback] Primary failed, trying mock API: ${prop}`, error);
+              const fallbackMethod = Reflect.get(fallback, prop);
+              if (typeof fallbackMethod === 'function') {
+                return fallbackMethod.apply(fallback, args);
+              }
+            }
+            throw error;
+          }
+        };
+      }
+      
+      return primaryValue;
+    },
+  }) as unknown as ApiClient;
 }
 
 export function getApiClient(): ApiClient {
@@ -499,6 +631,23 @@ export function getApiClient(): ApiClient {
     apiClientInstance = createApiClient({ baseUrl });
   }
   return apiClientInstance;
+}
+
+export function getApiClientWithFallback(): ApiClient {
+  const primary = getApiClient();
+  
+  if (!import.meta.env.DEV) {
+    return primary;
+  }
+
+  if (!apiClientInstanceDevFallback) {
+    const fallbackUrl = import.meta.env.VITE_API_PROXY_TARGET 
+      ? `${import.meta.env.VITE_API_PROXY_TARGET}/api`
+      : 'http://localhost:3001/api';
+    apiClientInstanceDevFallback = createApiClient({ baseUrl: fallbackUrl });
+  }
+
+  return createApiClientWithFallbackProxy(primary, apiClientInstanceDevFallback);
 }
 
 export function setApiClient(client: ApiClient): void {

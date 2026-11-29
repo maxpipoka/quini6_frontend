@@ -31,7 +31,7 @@ const TestComponent = () => {
       >
         Change Password
       </button>
-      <span data-testid="csrf">{auth.getCsrfToken()}</span>
+      <span data-testid="access-token">{sessionStorage.getItem('quini6_access_token') ?? 'none'}</span>
     </div>
   );
 };
@@ -47,12 +47,14 @@ describe('AuthProvider', () => {
 
   afterEach(() => {
     server.resetHandlers();
+    sessionStorage.clear();
+    localStorage.clear();
   });
 
   beforeEach(() => {
     vi.clearAllMocks();
-    // Set up csrf_token cookie for tests
-    document.cookie = 'csrf_token=mock-csrf-token';
+    // Set up mock refresh token for initial auth check
+    localStorage.setItem('quini6_refresh_token', 'mock-refresh-token');
   });
 
   it('provides initial loading state and no user', async () => {
@@ -156,13 +158,18 @@ describe('AuthProvider', () => {
     });
   });
 
-  it('getCsrfToken returns token from context', () => {
+  it('stores access token in sessionStorage after login', async () => {
     render(
       <AuthProvider>
         <TestComponent />
       </AuthProvider>
     );
 
-    expect(screen.getByTestId('csrf').textContent).toBe('mock-csrf-token');
+    await waitFor(() => {
+      expect(screen.getByTestId('loading').textContent).toBe('false');
+    });
+
+    // Access token should be in sessionStorage
+    expect(screen.getByTestId('access-token').textContent).not.toBe('none');
   });
 });

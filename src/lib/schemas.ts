@@ -254,6 +254,44 @@ export const LoginSchema = z.object({
 
 export type LoginInput = z.infer<typeof LoginSchema>;
 
+export const LoginResponseSchema = z.object({
+  accessToken: z.string(),
+  refreshToken: z.string(),
+  expiresIn: z.number().int().positive(),
+  tokenType: z.string(),
+  user: z.object({
+    id: z.string(),
+    email: z.string().email(),
+    role: z.string(),
+  }),
+});
+
+export type LoginResponse = z.infer<typeof LoginResponseSchema>;
+
+export const AdminMeResponseSchema = z.object({
+  user: z.object({
+    id: z.string(),
+    email: z.string().email(),
+    role: z.string(),
+  }),
+});
+
+export type AdminMeResponse = z.infer<typeof AdminMeResponseSchema>;
+
+export const RefreshResponseSchema = z.object({
+  accessToken: z.string(),
+  refreshToken: z.string(),
+  expiresIn: z.number().int().positive(),
+  tokenType: z.string(),
+  user: z.object({
+    id: z.string(),
+    email: z.string().email(),
+    role: z.string(),
+  }),
+});
+
+export type RefreshResponse = z.infer<typeof RefreshResponseSchema>;
+
 export const ChangePasswordSchema = z
   .object({
     currentPassword: z.string().min(8),
