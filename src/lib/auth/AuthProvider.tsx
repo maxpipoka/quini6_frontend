@@ -1,25 +1,58 @@
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react';
-import { getCsrfToken } from './csrf';
-import type { AuthContextValue, User, LoginCredentials, ChangePasswordInput } from './types';
+import type { AuthContextValue, User, LoginCredentials, LoginResponse, RefreshResponse, ChangePasswordInput } from './types';
 
 export const AuthContext = createContext<AuthContextValue | null>(null);
+
+const REFRESH_TOKEN_KEY = 'quini6_refresh_token';
+const ACCESS_TOKEN_KEY = 'quini6_access_token';
+
+function getStoredRefreshToken(): string | null {
+  if (typeof window === 'undefined') return null;
+  return localStorage.getItem(REFRESH_TOKEN_KEY);
+}
+
+function setStoredRefreshToken(token: string | null): void {
+  if (typeof window === 'undefined') return;
+  if (token) localStorage.setItem(REFRESH_TOKEN_KEY, token);
+  else localStorage.removeItem(REFRESH_TOKEN_KEY);
+}
+
+function getAccessToken(): string | null {
+  if (typeof window === 'undefined') return null;
+  return sessionStorage.getItem(ACCESS_TOKEN_KEY);
+}
+
+function setAccessToken(token: string | null): void {
+  if (typeof window === 'undefined') return;
+  if (token) sessionStorage.setItem(ACCESS_TOKEN_KEY, token);
+  else sessionStorage.removeItem(ACCESS_TOKEN_KEY);
+}
+
+function clearAuth(setUser: React.Dispatch<React.SetStateAction<User | null>>): void {
+  setUser(null);
+  setStoredRefreshToken(null);
+  setAccessToken(null);
+  if (typeof window !== 'undefined') {
+    window.__AUTH_USER__ = undefined;
+  }
+}
 
 let refreshPromise: Promise<void> | null = null;
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [accessToken, setAccessTokenState] = useState<string | null>(null);
 
   const isAuthenticated = !!user;
 
   const refresh = useCallback(async () => {
     if (refreshPromise) return refreshPromise;
 
-    // In development, skip auth check to avoid proxy issues
-    if (import.meta.env.DEV) {
+    const storedRefreshToken = getStoredRefreshToken();
+    if (!storedRefreshToken) {
       setIsLoading(false);
-      refreshPromise = Promise.resolve();
-      return refreshPromise;
+      return;
     }
 
     refreshPromise = (async () => {
@@ -27,31 +60,44 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const timeoutId = setTimeout(() => controller.abort(), 5000);
 
       try {
-        const response = await fetch('/api/admin/auth/me', {
-          credentials: 'include',
+        const response = await fetch('/api/admin/auth/refresh', {
+          method: 'POST',
           headers: {
-            'X-CSRF-Token': getCsrfToken() ?? '',
+            'Content-Type': 'application/json',
           },
+          body: JSON.stringify({ refreshToken: storedRefreshToken }),
           signal: controller.signal,
         });
 
         if (response.ok) {
-          const data = (await response.json()) as { user: User };
-          setUser(data.user);
+          const data = (await response.json()) as RefreshResponse;
+          setAccessToken(data.accessToken);
           if (typeof window !== 'undefined') {
-            window.__AUTH_USER__ = data.user;
+            sessionStorage.setItem(ACCESS_TOKEN_KEY, data.accessToken);
+          }
+          setStoredRefreshToken(data.refreshToken);
+          
+          // Fetch user profile
+          const meResponse = await fetch('/api/admin/auth/me', {
+            headers: {
+              'Authorization': `Bearer ${data.accessToken}`,
+            },
+          });
+          
+          if (meResponse.ok) {
+            const meData = (await meResponse.json()) as { user: User };
+            setUser(meData.user);
+            if (typeof window !== 'undefined') {
+              window.__AUTH_USER__ = meData.user;
+            }
+          } else {
+            clearAuth();
           }
         } else {
-          setUser(null);
-          if (typeof window !== 'undefined') {
-            window.__AUTH_USER__ = undefined;
-          }
+          clearAuth(setUser);
         }
       } catch {
-        setUser(null);
-        if (typeof window !== 'undefined') {
-          window.__AUTH_USER__ = undefined;
-        }
+        clearAuth(setUser);
       } finally {
         clearTimeout(timeoutId);
         setIsLoading(false);
@@ -60,7 +106,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     })();
 
     return refreshPromise;
-  }, []);
+  }, [setStoredRefreshToken]);
 
   useEffect(() => {
     void refresh();
@@ -69,10 +115,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = useCallback(async (creds: LoginCredentials) => {
     const response = await fetch('/api/admin/auth/login', {
       method: 'POST',
-      credentials: 'include',
       headers: {
         'Content-Type': 'application/json',
-        'X-CSRF-Token': getCsrfToken() ?? '',
       },
       body: JSON.stringify(creds),
     });
@@ -82,34 +126,61 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       throw new Error(error.message ?? 'Login failed');
     }
 
-    const data = (await response.json()) as { user: User };
+    const data = (await response.json()) as LoginResponse;
+    setAccessToken(data.accessToken);
+    if (typeof window !== 'undefined') {
+      sessionStorage.setItem(ACCESS_TOKEN_KEY, data.accessToken);
+    }
+    setStoredRefreshToken(data.refreshToken);
     setUser(data.user);
     if (typeof window !== 'undefined') {
       window.__AUTH_USER__ = data.user;
     }
-  }, []);
+  }, [setStoredRefreshToken]);
 
   const logout = useCallback(async () => {
-    await fetch('/api/admin/auth/logout', {
-      method: 'POST',
-      credentials: 'include',
-      headers: {
-        'X-CSRF-Token': getCsrfToken() ?? '',
-      },
-    });
-    setUser(null);
-    if (typeof window !== 'undefined') {
-      window.__AUTH_USER__ = undefined;
+    const storedRefreshToken = getStoredRefreshToken();
+    if (storedRefreshToken) {
+      try {
+        await fetch('/api/admin/auth/logout', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ refreshToken: storedRefreshToken }),
+        });
+      } catch {
+        // Ignore logout errors
+      }
     }
-  }, []);
+    clearAuth(setUser);
+  }, [getStoredRefreshToken]);
+
+  const logoutAll = useCallback(async () => {
+    const storedRefreshToken = getStoredRefreshToken();
+    if (storedRefreshToken) {
+      try {
+        await fetch('/api/admin/auth/logout-all', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${accessToken}`,
+          },
+          body: JSON.stringify({ refreshToken: storedRefreshToken }),
+        });
+      } catch {
+        // Ignore logout errors
+      }
+    }
+    clearAuth(setUser);
+  }, [getStoredRefreshToken, accessToken]);
 
   const changePassword = useCallback(async (data: ChangePasswordInput) => {
     const response = await fetch('/api/admin/auth/change-password', {
       method: 'POST',
-      credentials: 'include',
       headers: {
         'Content-Type': 'application/json',
-        'X-CSRF-Token': getCsrfToken() ?? '',
+        'Authorization': `Bearer ${accessToken}`,
       },
       body: JSON.stringify(data),
     });
@@ -118,7 +189,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const error = (await response.json()) as { message?: string };
       throw new Error(error.message ?? 'Change password failed');
     }
-  }, []);
+  }, [accessToken]);
 
   const value: AuthContextValue = {
     user,
@@ -126,9 +197,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isAuthenticated,
     login,
     logout,
+    logoutAll,
     changePassword,
     refresh,
-    getCsrfToken,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
@@ -141,3 +212,4 @@ export function useAuth(): AuthContextValue {
   }
   return context;
 }
+
