@@ -57,7 +57,7 @@ import Layout from './layout.astro';
     </div>
   </div>
 
-  <script>
+  <script type="module">
     // Inline trackEvent to avoid module import issues in inline scripts
     function trackEvent(name: string, props?: Record<string, unknown>): void {
       console.log('[Login] trackEvent called:', name, props);
@@ -79,33 +79,18 @@ import Layout from './layout.astro';
       }
     }
 
+    // Import AuthProvider context - we'll use a global approach for inline script
+    // The AuthProvider is mounted at /admin/layout.astro level
+    
     const form = document.getElementById('login-form');
     const submitBtn = document.getElementById('submit-btn');
     const errorMessage = document.getElementById('error-message');
-    let csrfToken = null;
-
-    async function loadCsrfToken() {
-      try {
-        const response = await fetch('/api/admin/auth/csrf', {
-          credentials: 'include',
-        });
-        const data = await response.json();
-        csrfToken = data.csrfToken ?? null;
-      } catch {
-        csrfToken = null;
-      }
-    }
 
     form?.addEventListener('submit', async (e) => {
       e.preventDefault();
       errorMessage.classList.add('hidden');
       submitBtn.disabled = true;
       submitBtn.textContent = 'Iniciando sesión...';
-
-      // Ensure CSRF token is loaded
-      if (!csrfToken) {
-        await loadCsrfToken();
-      }
 
       const formData = new FormData(form);
       const data = {
@@ -116,10 +101,8 @@ import Layout from './layout.astro';
       try {
         const response = await fetch('/api/admin/auth/login', {
           method: 'POST',
-          credentials: 'include',
           headers: {
             'Content-Type': 'application/json',
-            'X-CSRF-Token': csrfToken ?? '',
           },
           body: JSON.stringify(data),
         });
@@ -145,6 +128,14 @@ import Layout from './layout.astro';
 
         trackEvent('admin_login', { success: true });
 
+        // Store tokens in sessionStorage/localStorage for API client
+        if (result.accessToken) {
+          sessionStorage.setItem('quini6_access_token', result.accessToken);
+        }
+        if (result.refreshToken) {
+          localStorage.setItem('quini6_refresh_token', result.refreshToken);
+        }
+
         // Redirect to admin draws or the redirect param
         const urlParams = new URLSearchParams(window.location.search);
         const redirect = urlParams.get('redirect') || '/admin/draws';
@@ -164,8 +155,5 @@ import Layout from './layout.astro';
         submitBtn.textContent = 'Iniciar sesión';
       }
     });
-
-    // Load CSRF token on page load
-    loadCsrfToken();
   </script>
 </Layout>

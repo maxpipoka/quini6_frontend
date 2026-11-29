@@ -1,4 +1,5 @@
 ---
+
 import AdminLayout from '../layout.astro';
 import { DrawTableFilters } from '@components/admin/DrawTableFilters.tsx';
 import Table from '@components/ui/Table.astro';
@@ -22,6 +23,14 @@ import { DrawFormWizard } from '@components/admin/DrawFormWizard.tsx';
   let currentFilters = { startDate: '', endDate: '', modality: '' };
   let totalPages = 1;
 
+  function getAuthHeaders(): HeadersInit {
+    const accessToken = sessionStorage.getItem('quini6_access_token');
+    return {
+      'Content-Type': 'application/json',
+      ...(accessToken ? { 'Authorization': `Bearer ${accessToken}` } : {}),
+    };
+  }
+
   async function fetchDraws(page = 1, filters = currentFilters): Promise<DrawsPageResponse> {
     const params = new URLSearchParams({
       page: page.toString(),
@@ -33,7 +42,7 @@ import { DrawFormWizard } from '@components/admin/DrawFormWizard.tsx';
     if (filters.modality) params.append('modality', filters.modality);
 
     const response = await fetch(`/api/admin/draws?${params.toString()}`, {
-      credentials: 'include',
+      headers: getAuthHeaders(),
     });
 
     if (!response.ok) {
@@ -46,10 +55,7 @@ import { DrawFormWizard } from '@components/admin/DrawFormWizard.tsx';
   async function deleteDraw(id: string) {
     const response = await fetch(`/api/admin/draws/${id}`, {
       method: 'DELETE',
-      credentials: 'include',
-      headers: {
-        'X-CSRF-Token': window.getCsrfToken?.() ?? '',
-      },
+      headers: getAuthHeaders(),
     });
 
     if (!response.ok) {
@@ -57,13 +63,6 @@ import { DrawFormWizard } from '@components/admin/DrawFormWizard.tsx';
       throw new Error(error.message ?? 'Error al eliminar sorteo');
     }
   }
-
-  function getCsrfToken(): string | null {
-    const match = document.cookie.match(/(?:^|; )csrf_token=([^;]*)/);
-    return match ? decodeURIComponent(match[1]) : null;
-  }
-  window.getCsrfToken = getCsrfToken;
-
   function showToast(message: string, type: 'success' | 'error' = 'success') {
     const container = document.getElementById('toast-container');
     if (!container) return;
@@ -286,10 +285,10 @@ import { DrawFormWizard } from '@components/admin/DrawFormWizard.tsx';
       editModal.dataset.drawId = id;
     }
 
-    try {
-      const response = await fetch(`/api/admin/draws/${id}`, { credentials: 'include' });
-      if (!response.ok) throw new Error('Error al cargar sorteo');
-      const draw = (await response.json()) as unknown;
+try {
+        const response = await fetch(`/api/admin/draws/${id}`, { headers: getAuthHeaders() });
+        if (!response.ok) throw new Error('Error al cargar sorteo');
+        const draw = (await response.json()) as unknown;
       // The DrawFormWizard in edit modal will be initialized with draw data
       if (editModalContent) {
         // Re-render with data - the React component will handle this
@@ -352,11 +351,7 @@ import { DrawFormWizard } from '@components/admin/DrawFormWizard.tsx';
     try {
       const response = await fetch('/api/admin/draws', {
         method: 'POST',
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-CSRF-Token': getCsrfToken() || '',
-        },
+        headers: getAuthHeaders(),
         body: JSON.stringify(data),
       });
 
@@ -392,11 +387,7 @@ import { DrawFormWizard } from '@components/admin/DrawFormWizard.tsx';
     try {
       const response = await fetch(`/api/admin/draws/${drawId}`, {
         method: 'PATCH',
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-CSRF-Token': getCsrfToken() || '',
-        },
+        headers: getAuthHeaders(),
         body: JSON.stringify(data),
       });
 

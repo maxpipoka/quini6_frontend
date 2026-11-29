@@ -60,7 +60,7 @@ export const handlers = [
     });
   }),
 
-  // Auth endpoints
+  // Auth endpoints (JWT-based)
   http.get('/api/admin/auth/me', () => {
     return HttpResponse.json({
       user: {
@@ -76,6 +76,8 @@ export const handlers = [
     const body = (await request.json()) as { email?: string; password?: string };
     if (body.email === 'test@test.com' && body.password === 'pass') {
       return HttpResponse.json({
+        accessToken: 'mock-access-token',
+        refreshToken: 'mock-refresh-token',
         user: {
           id: '1',
           email: 'test@test.com',
@@ -87,7 +89,22 @@ export const handlers = [
     return HttpResponse.json({ message: 'Invalid credentials' }, { status: 401 });
   }),
 
+  http.post('/api/admin/auth/refresh', async ({ request }) => {
+    const body = (await request.json()) as { refreshToken?: string };
+    if (body.refreshToken === 'mock-refresh-token') {
+      return HttpResponse.json({
+        accessToken: 'new-mock-access-token',
+        refreshToken: 'new-mock-refresh-token',
+      });
+    }
+    return HttpResponse.json({ message: 'Invalid refresh token' }, { status: 401 });
+  }),
+
   http.post('/api/admin/auth/logout', () => {
+    return HttpResponse.json({ success: true });
+  }),
+
+  http.post('/api/admin/auth/logout-all', () => {
     return HttpResponse.json({ success: true });
   }),
 

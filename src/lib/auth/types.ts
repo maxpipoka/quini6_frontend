@@ -5,6 +5,11 @@ export interface User {
   role: 'admin';
 }
 
+export interface AuthTokens {
+  accessToken: string;
+  refreshToken: string;
+}
+
 export interface AuthState {
   user: User | null;
   isLoading: boolean;
@@ -16,6 +21,26 @@ export interface LoginCredentials {
   password: string;
 }
 
+export interface LoginResponse {
+  accessToken: string;
+  refreshToken: string;
+  expiresIn: number;
+  tokenType: string;
+  user: User;
+}
+
+export interface RefreshResponse {
+  accessToken: string;
+  refreshToken: string;
+  expiresIn: number;
+  tokenType: string;
+  user: User;
+}
+
+export interface LogoutAllResponse {
+  success: boolean;
+}
+
 export interface ChangePasswordInput {
   currentPassword: string;
   newPassword: string;
@@ -24,13 +49,9 @@ export interface ChangePasswordInput {
 export interface AuthContextValue extends AuthState {
   login: (creds: LoginCredentials) => Promise<void>;
   logout: () => Promise<void>;
+  logoutAll: () => Promise<void>;
   changePassword: (data: ChangePasswordInput) => Promise<void>;
   refresh: () => Promise<void>;
-  getCsrfToken: () => string | null;
-}
-
-export interface AdminLoginResponse {
-  user: User;
 }
 
 export interface AdminMeResponse {

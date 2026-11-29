@@ -1,5 +1,6 @@
 /**
  * API Client - ky-based HTTP client with Zod validation, retry logic, and error handling
+ * Now uses JWT Authorization header instead of cookies/CSRF
  */
 
 import ky, { type KyInstance, type Options } from 'ky';
@@ -79,6 +80,22 @@ export function extractRequestId(headers: Headers): string {
 }
 
 // ============================================================================
+// Token Management
+// ============================================================================
+
+const ACCESS_TOKEN_KEY = 'quini6_access_token';
+
+function getAccessToken(): string | null {
+  if (typeof window === 'undefined') return null;
+  return sessionStorage.getItem(ACCESS_TOKEN_KEY);
+}
+
+function setAccessToken(token: string): void {
+  if (typeof window === 'undefined') return;
+  sessionStorage.setItem(ACCESS_TOKEN_KEY, token);
+}
+
+// ============================================================================
 // API Client Class
 // ============================================================================
 
@@ -87,23 +104,14 @@ export class ApiClient {
   private config: Required<ApiClientConfig>;
   private refreshPromise: Promise<void> | null = null;
 
-  private getCsrfToken(): string | null {
-    if (typeof document === 'undefined') return null;
-    const match = document.cookie.match(/(?:^|; )csrf_token=([^;]*)/);
-    return match?.[1] ? decodeURIComponent(match[1]) : null;
-  }
-
-  private async handleUnauthorized(): Promise<void> {
+  private async handleTokenRefresh(): Promise<void> {
     if (this.refreshPromise) return this.refreshPromise;
 
     this.refreshPromise = (async () => {
       try {
-        await fetch(`${this.config.baseUrl}/admin/auth/me`, {
-          credentials: 'include',
-          headers: {
-            'X-CSRF-Token': this.getCsrfToken() ?? '',
-          },
-        });
+        // The AuthProvider will handle refresh via its own logic
+        // This is just a placeholder for API-level handling if needed
+        await Promise.resolve();
       } catch {
         // Refresh failed - will be handled by auth context
       } finally {
@@ -131,30 +139,35 @@ export class ApiClient {
       prefixUrl: this.config.baseUrl,
       timeout: this.config.timeout,
       headers: this.config.defaultHeaders,
-      credentials: 'include',
+      // No credentials: 'include' - we use Authorization header
       hooks: {
         beforeRequest: [
           (request) => {
             // Add request ID to all requests
             request.headers.set('X-Request-ID', generateRequestId());
 
-            // Inject CSRF token for mutating requests
-            const method = request.method.toUpperCase();
-            if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
-              const csrfToken = this.getCsrfToken();
-              if (csrfToken) {
-                request.headers.set('X-CSRF-Token', csrfToken);
-              }
+            // Inject Authorization header with access token
+            const accessToken = getAccessToken();
+            if (accessToken) {
+              request.headers.set('Authorization', `Bearer ${accessToken}`);
             }
           },
         ],
         afterResponse: [
-          async (_request, _options, response) => {
-            // Handle 401 - trigger silent refresh
-            if (response.status === 401) {
-              await this.handleUnauthorized();
-              // Note: retry logic would need to be handled at a higher level
-              // since ky doesn't support retry after afterResponse easily
+          async (request, _options, response) => {
+            // Handle 401 - trigger token refresh and retry once
+            if (response.status === 401 && !request.headers.get('x-retry-after-401')) {
+              request.headers.set('x-retry-after-401', 'true');
+              
+              await this.handleTokenRefresh();
+              
+              // Retry the request with new token
+              const newAccessToken = getAccessToken();
+              if (newAccessToken) {
+                request.headers.set('Authorization', `Bearer ${newAccessToken}`);
+                // Re-fetch with new token
+                return ky(request);
+              }
             }
             return response;
           },
@@ -342,19 +355,27 @@ export class ApiClient {
   // Admin Methods (require authentication)
   // ============================================================================
 
-  async adminLogin(credentials: schemas.LoginInput): Promise<{ user: unknown }> {
+  async adminLogin(credentials: schemas.LoginInput): Promise<schemas.LoginResponse> {
     return this.request('post', 'admin/auth/login', {
       json: credentials,
       validateBodyWith: schemas.LoginSchema,
     });
   }
 
-  async adminMe(): Promise<unknown> {
+  async adminMe(): Promise<schemas.AdminMeResponse> {
     return this.request('get', 'admin/auth/me');
   }
 
-  async adminLogout(): Promise<void> {
-    await this.request('post', 'admin/auth/logout');
+  async adminLogout(refreshToken: string): Promise<void> {
+    await this.request('post', 'admin/auth/logout', {
+      json: { refreshToken },
+    });
+  }
+
+  async adminLogoutAll(refreshToken: string): Promise<void> {
+    await this.request('post', 'admin/auth/logout-all', {
+      json: { refreshToken },
+    });
   }
 
   async adminChangePassword(data: schemas.ChangePasswordInput): Promise<void> {
