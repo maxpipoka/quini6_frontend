@@ -156,9 +156,17 @@ export const HealthDashboard: React.FC<HealthDashboardProps> = ({
         throw new Error('VITE_API_BASE_URL is not configured');
       }
 
+      const accessToken = sessionStorage.getItem('quini6_access_token');
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      if (accessToken) {
+        headers['Authorization'] = `Bearer ${accessToken}`;
+      }
+
       const [apiResponse, dbResponse] = await Promise.allSettled([
-        fetch(`${baseUrl}/health`, { credentials: 'include' }),
-        fetch(`${baseUrl}/health/db`, { credentials: 'include' }),
+        fetch(`${baseUrl}/health`, { headers }),
+        fetch(`${baseUrl}/health/db`, { headers }),
       ]);
       console.log('[HealthDashboard] API responses:', { apiResponse, dbResponse });
 

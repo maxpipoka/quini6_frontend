@@ -1,6 +1,7 @@
 import { useReducer, useEffect, type ChangeEvent, type FormEvent } from 'react';
 import { ChevronLeft, ChevronRight, Check, AlertCircle, X, Loader2 } from 'lucide-react';
 import { NumberInputField } from './NumberInputField';
+import { getApiClient } from '@/lib/api/client';
 import {
   MODALITY_ORDER,
   MODALITY_LABELS,
@@ -205,42 +206,21 @@ export function DrawFormWizard({
   // Fetch initial data when editing and drawId is provided
   useEffect(() => {
     if (isEditing && drawId && !initialData) {
-      fetch(`/api/admin/draws/${drawId}`, { credentials: 'include' })
-        .then(async (res) => {
-          if (!res.ok) return null;
-          const json: unknown = await res.json();
-          // Type narrowing for the response data
-          const isValidData =
-            json !== null &&
-            typeof json === 'object' &&
-            'officialNumber' in json &&
-            typeof (json as Record<string, unknown>).officialNumber === 'number' &&
-            'drawDate' in json &&
-            typeof (json as Record<string, unknown>).drawDate === 'string' &&
-            'results' in json &&
-            Array.isArray((json as Record<string, unknown>).results);
-          return isValidData ? json : null;
-        })
+      const api = getApiClient();
+      api.getDrawByNumber(parseInt(drawId, 10))
         .then((data) => {
-          if (data) {
-            const typedData = data as {
-              officialNumber: number;
-              drawDate: string;
-              results: { modality: string; numbers: (number | null)[] }[];
-            };
-            const results = typedData.results.map((r) => ({
-              modality: r.modality as Modality,
-              numbers: r.numbers.filter((n): n is number => n !== null),
-            }));
-            dispatch({
-              type: 'RESET',
-              initialData: {
-                officialNumber: typedData.officialNumber,
-                drawDate: typedData.drawDate,
-                results,
-              },
-            });
-          }
+          const results = data.draw.results.map((r) => ({
+            modality: r.modality as Modality,
+            numbers: r.numbers.filter((n): n is number => n !== null),
+          }));
+          dispatch({
+            type: 'RESET',
+            initialData: {
+              officialNumber: data.draw.officialNumber,
+              drawDate: data.draw.drawDate,
+              results,
+            },
+          });
         })
         .catch((err) => console.error('Failed to fetch draw data:', err));
     }

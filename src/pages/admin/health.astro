@@ -20,8 +20,12 @@ let initialDbHealth: HealthDb | null = null;
 if (apiBaseUrl) {
   try {
     // Server-side fetch without ky (which requires browser APIs)
-    const testSessionHeader = Astro.request.headers.get('x-test-session');
+    // Use access token from cookie for JWT auth
     const cookieHeader = Astro.request.headers.get('cookie') ?? '';
+    const accessTokenMatch = cookieHeader.match(/quini6_access_token=([^;]+)/);
+    const accessToken = accessTokenMatch ? decodeURIComponent(accessTokenMatch[1]) : null;
+
+    const testSessionHeader = Astro.request.headers.get('x-test-session');
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
       Accept: 'application/json',
@@ -29,8 +33,8 @@ if (apiBaseUrl) {
     if (testSessionHeader) {
       headers['x-test-session'] = testSessionHeader;
     }
-    if (cookieHeader) {
-      headers.Cookie = cookieHeader;
+    if (accessToken) {
+      headers['Authorization'] = `Bearer ${accessToken}`;
     }
 
     const [apiRes, dbRes] = await Promise.allSettled([

@@ -17,30 +17,25 @@ import { DrawFormWizard } from '@components/admin/DrawFormWizard.tsx';
         client:visible
         isEditing={false}
         onSubmit={async (data) => {
+          const accessToken = sessionStorage.getItem('quini6_access_token');
           const response = await fetch('/api/admin/draws', {
             method: 'POST',
-            credentials: 'include',
             headers: {
               'Content-Type': 'application/json',
-              // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call
-              'X-CSRF-Token': window.getCsrfToken?.() ?? '',
+              ...(accessToken ? { 'Authorization': `Bearer ${accessToken}` } : {}),
             },
             body: JSON.stringify(data),
           });
 
           if (!response.ok) {
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
             const errorData: unknown = await response.json();
-            // Manual type check instead of type guard
             const isValidError =
               errorData !== null &&
               typeof errorData === 'object' &&
               'message' in errorData &&
-              // eslint-disable-next-line @typescript-eslint/no-unsafe-call
               typeof (errorData as Record<string, unknown>).message === 'string';
             let message = 'Error al crear sorteo';
             if (isValidError) {
-              // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call
               message = String((errorData as Record<string, unknown>).message);
             }
             throw new Error(message);
@@ -54,12 +49,5 @@ import { DrawFormWizard } from '@components/admin/DrawFormWizard.tsx';
       />
     </div>
   </div>
-
-  <script>
-    function getCsrfToken(): string | null {
-      const match = document.cookie.match(/(?:^|; )csrf_token=([^;]*)/);
-      return match ? decodeURIComponent(match[1]) : null;
-    }
-    window.getCsrfToken = getCsrfToken;
-  </script>
+</AdminLayout>
 </AdminLayout>
