@@ -105,13 +105,69 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             console.log('[AuthProvider] /me failed, clearing auth');
             clearAuth(setUser);
           }
+        } else if (response.status === 404) {
+          // Backend might not have refresh endpoint - try /me with existing access token
+          console.log('[AuthProvider] Refresh endpoint not found, trying /me with existing access token');
+          const existingAccessToken = getAccessToken();
+          if (existingAccessToken) {
+            try {
+              const meResponse = await fetch('/api/admin/auth/me', {
+                headers: {
+                  'Authorization': `Bearer ${existingAccessToken}`,
+                },
+              });
+              if (meResponse.ok) {
+                const meData = await meResponse.json();
+                const user = meData.user ?? meData;
+                console.log('[AuthProvider] /me succeeded with existing token, keeping session');
+                setUser(user);
+                if (typeof window !== 'undefined') {
+                  window.__AUTH_USER__ = user;
+                }
+              } else {
+                console.log('[AuthProvider] /me failed with existing token, clearing auth');
+                clearAuth(setUser);
+              }
+            } catch {
+              console.log('[AuthProvider] /me error with existing token, clearing auth');
+              clearAuth(setUser);
+            }
+          } else {
+            console.log('[AuthProvider] No existing access token, clearing auth');
+            clearAuth(setUser);
+          }
         } else {
           console.log('[AuthProvider] Refresh failed, clearing auth');
           clearAuth(setUser);
         }
       } catch (error) {
         console.log('[AuthProvider] Refresh error:', error);
-        clearAuth(setUser);
+        // On network error, try /me with existing token before clearing
+        const existingAccessToken = getAccessToken();
+        if (existingAccessToken) {
+          try {
+            const meResponse = await fetch('/api/admin/auth/me', {
+              headers: {
+                'Authorization': `Bearer ${existingAccessToken}`,
+              },
+            });
+            if (meResponse.ok) {
+              const meData = await meResponse.json();
+              const user = meData.user ?? meData;
+              console.log('[AuthProvider] /me succeeded after network error, keeping session');
+              setUser(user);
+              if (typeof window !== 'undefined') {
+                window.__AUTH_USER__ = user;
+              }
+            } else {
+              clearAuth(setUser);
+            }
+          } catch {
+            clearAuth(setUser);
+          }
+        } else {
+          clearAuth(setUser);
+        }
       } finally {
         clearTimeout(timeoutId);
         console.log('[AuthProvider] Refresh complete, setting isLoading=false');
