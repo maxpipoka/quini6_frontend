@@ -32,8 +32,11 @@ import { DrawFormWizard } from '@components/admin/DrawFormWizard.tsx';
     if (filters.endDate) params.append('endDate', filters.endDate);
     if (filters.modality) params.append('modality', filters.modality);
 
+    const accessToken = sessionStorage.getItem('quini6_access_token');
     const response = await fetch(`/api/admin/draws?${params.toString()}`, {
-      credentials: 'include',
+      headers: {
+        'Authorization': accessToken ? `Bearer ${accessToken}` : '',
+      },
     });
 
     if (!response.ok) {
@@ -44,11 +47,11 @@ import { DrawFormWizard } from '@components/admin/DrawFormWizard.tsx';
   }
 
   async function deleteDraw(id: string) {
+    const accessToken = sessionStorage.getItem('quini6_access_token');
     const response = await fetch(`/api/admin/draws/${id}`, {
       method: 'DELETE',
-      credentials: 'include',
       headers: {
-        'X-CSRF-Token': window.getCsrfToken?.() ?? '',
+        'Authorization': accessToken ? `Bearer ${accessToken}` : '',
       },
     });
 
@@ -57,12 +60,6 @@ import { DrawFormWizard } from '@components/admin/DrawFormWizard.tsx';
       throw new Error(error.message ?? 'Error al eliminar sorteo');
     }
   }
-
-  function getCsrfToken(): string | null {
-    const match = document.cookie.match(/(?:^|; )csrf_token=([^;]*)/);
-    return match ? decodeURIComponent(match[1]) : null;
-  }
-  window.getCsrfToken = getCsrfToken;
 
   function showToast(message: string, type: 'success' | 'error' = 'success') {
     const container = document.getElementById('toast-container');
@@ -325,12 +322,12 @@ import { DrawFormWizard } from '@components/admin/DrawFormWizard.tsx';
 
   async function handleCreateSubmit(data: unknown) {
     try {
+      const accessToken = sessionStorage.getItem('quini6_access_token');
       const response = await fetch('/api/admin/draws', {
         method: 'POST',
-        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-Token': getCsrfToken() || '',
+          'Authorization': accessToken ? `Bearer ${accessToken}` : '',
         },
         body: JSON.stringify(data),
       });
@@ -339,7 +336,6 @@ import { DrawFormWizard } from '@components/admin/DrawFormWizard.tsx';
         let message = 'Error al guardar sorteo';
         try {
           const errorData: unknown = await response.json();
-          // Manual type check instead of type guard
           const isValidError =
             errorData !== null &&
             typeof errorData === 'object' &&
@@ -365,19 +361,18 @@ import { DrawFormWizard } from '@components/admin/DrawFormWizard.tsx';
 
   async function handleEditSubmit(data: unknown, drawId: string) {
     try {
+      const accessToken = sessionStorage.getItem('quini6_access_token');
       const response = await fetch(`/api/admin/draws/${drawId}`, {
         method: 'PATCH',
-        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-Token': getCsrfToken() || '',
+          'Authorization': accessToken ? `Bearer ${accessToken}` : '',
         },
         body: JSON.stringify(data),
       });
 
       if (!response.ok) {
         const errorData: unknown = await response.json();
-        // Manual type check instead of assuming error.message exists
         const isValidError =
           errorData !== null &&
           typeof errorData === 'object' &&

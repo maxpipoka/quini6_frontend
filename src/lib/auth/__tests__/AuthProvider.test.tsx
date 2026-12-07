@@ -53,8 +53,9 @@ describe('AuthProvider', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    // Set up mock refresh token for initial auth check
+    // Set up mock tokens for initial auth check in dev mode
     localStorage.setItem('quini6_refresh_token', 'mock-refresh-token');
+    sessionStorage.setItem('quini6_access_token', 'mock-access-token');
   });
 
   it('provides initial loading state and no user', async () => {

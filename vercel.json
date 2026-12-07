@@ -1,5 +1,8 @@
 {
   "buildCommand": "npm run build",
   "outputDirectory": ".vercel/output",
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "https://quini6-backend.vercel.app/api/$1" }
+  ],
   "regions": ["iad1"]
 }

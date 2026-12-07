@@ -29,6 +29,7 @@ function setAccessToken(token: string | null): void {
 }
 
 function clearAuth(setUser: React.Dispatch<React.SetStateAction<User | null>>): void {
+  console.log('[AuthProvider] clearAuth called');
   setUser(null);
   setStoredRefreshToken(null);
   setAccessToken(null);
@@ -50,7 +51,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (refreshPromise) return refreshPromise;
 
     const storedRefreshToken = getStoredRefreshToken();
+    console.log('[AuthProvider] refresh called, storedRefreshToken:', !!storedRefreshToken);
     if (!storedRefreshToken) {
+      console.log('[AuthProvider] No refresh token, setting isLoading=false');
       setIsLoading(false);
       return;
     }
@@ -60,6 +63,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const timeoutId = setTimeout(() => controller.abort(), 5000);
 
       try {
+        console.log('[AuthProvider] Calling /api/admin/auth/refresh');
         const response = await fetch('/api/admin/auth/refresh', {
           method: 'POST',
           headers: {
@@ -69,8 +73,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           signal: controller.signal,
         });
 
+        console.log('[AuthProvider] Refresh response status:', response.status);
         if (response.ok) {
           const data = (await response.json()) as RefreshResponse;
+          console.log('[AuthProvider] Refresh success, got accessToken:', !!data.accessToken);
           setAccessToken(data.accessToken);
           if (typeof window !== 'undefined') {
             sessionStorage.setItem(ACCESS_TOKEN_KEY, data.accessToken);
@@ -78,28 +84,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setStoredRefreshToken(data.refreshToken);
           
           // Fetch user profile
+          console.log('[AuthProvider] Calling /api/admin/auth/me');
           const meResponse = await fetch('/api/admin/auth/me', {
             headers: {
               'Authorization': `Bearer ${data.accessToken}`,
             },
           });
           
+          console.log('[AuthProvider] /me response status:', meResponse.status);
           if (meResponse.ok) {
-            const meData = (await meResponse.json()) as { user: User };
-            setUser(meData.user);
+            const meData = await meResponse.json();
+            // Backend devuelve {email, isActive} O {user: {email, isActive}}
+            const user = meData.user ?? meData;
+            console.log('[AuthProvider] Got user:', user);
+            setUser(user);
             if (typeof window !== 'undefined') {
-              window.__AUTH_USER__ = meData.user;
+              window.__AUTH_USER__ = user;
             }
           } else {
-            clearAuth();
+            console.log('[AuthProvider] /me failed, clearing auth');
+            clearAuth(setUser);
           }
         } else {
+          console.log('[AuthProvider] Refresh failed, clearing auth');
           clearAuth(setUser);
         }
-      } catch {
+      } catch (error) {
+        console.log('[AuthProvider] Refresh error:', error);
         clearAuth(setUser);
       } finally {
         clearTimeout(timeoutId);
+        console.log('[AuthProvider] Refresh complete, setting isLoading=false');
         setIsLoading(false);
         refreshPromise = null;
       }
@@ -109,10 +124,47 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [setStoredRefreshToken]);
 
   useEffect(() => {
+    console.log('[AuthProvider] useEffect mount - calling refresh');
+    // Skip refresh in dev mode to avoid flash - AuthProvider will get tokens from storage via login page
+    if (import.meta.env.DEV) {
+      console.log('[AuthProvider] Dev mode - skipping refresh, checking storage');
+      // Check if we already have tokens in storage (set by login page)
+      const accessToken = getAccessToken();
+      const refreshToken = getStoredRefreshToken();
+      if (accessToken && refreshToken) {
+        // Try to get user from /me
+fetch('/api/admin/auth/me', {
+            headers: {
+              'Authorization': `Bearer ${accessToken}`,
+            },
+          })
+            .then(async (res) => {
+              if (res.ok) {
+                const data = await res.json();
+                // Backend devuelve {email, isActive} O {user: {email, isActive}}
+                const user = data.user ?? data;
+                setUser(user);
+                if (typeof window !== 'undefined') {
+                  window.__AUTH_USER__ = user;
+                }
+              }
+            })
+            .catch(() => {
+              // Ignore errors in dev
+            })
+            .finally(() => {
+              setIsLoading(false);
+            });
+      } else {
+        setIsLoading(false);
+      }
+      return;
+    }
     void refresh();
   }, [refresh]);
 
   const login = useCallback(async (creds: LoginCredentials) => {
+    console.log('[AuthProvider] login called with:', creds.email);
     const response = await fetch('/api/admin/auth/login', {
       method: 'POST',
       headers: {
@@ -121,12 +173,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       body: JSON.stringify(creds),
     });
 
+    console.log('[AuthProvider] login response status:', response.status);
     if (!response.ok) {
       const error = (await response.json()) as { message?: string };
+      console.log('[AuthProvider] login error:', error);
       throw new Error(error.message ?? 'Login failed');
     }
 
     const data = (await response.json()) as LoginResponse;
+    console.log('[AuthProvider] login success, got accessToken:', !!data.accessToken, 'refreshToken:', !!data.refreshToken, 'user:', data.user);
     setAccessToken(data.accessToken);
     if (typeof window !== 'undefined') {
       sessionStorage.setItem(ACCESS_TOKEN_KEY, data.accessToken);
@@ -139,13 +194,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [setStoredRefreshToken]);
 
   const logout = useCallback(async () => {
+    console.log('[AuthProvider] logout called');
     const storedRefreshToken = getStoredRefreshToken();
+    const storedAccessToken = getAccessToken();
     if (storedRefreshToken) {
       try {
+        console.log('[AuthProvider] Calling /api/admin/auth/logout');
         await fetch('/api/admin/auth/logout', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            ...(storedAccessToken ? { 'Authorization': `Bearer ${storedAccessToken}` } : {}),
           },
           body: JSON.stringify({ refreshToken: storedRefreshToken }),
         });
@@ -154,6 +213,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     }
     clearAuth(setUser);
+    // Redirect to login page after logout
+    if (typeof window !== 'undefined') {
+      window.location.href = '/admin/login';
+    }
   }, [getStoredRefreshToken]);
 
   const logoutAll = useCallback(async () => {
@@ -176,6 +239,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [getStoredRefreshToken, accessToken]);
 
   const changePassword = useCallback(async (data: ChangePasswordInput) => {
+    console.log('[AuthProvider] changePassword called');
     const response = await fetch('/api/admin/auth/change-password', {
       method: 'POST',
       headers: {
@@ -185,6 +249,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       body: JSON.stringify(data),
     });
 
+    console.log('[AuthProvider] changePassword response:', response.status);
     if (!response.ok) {
       const error = (await response.json()) as { message?: string };
       throw new Error(error.message ?? 'Change password failed');

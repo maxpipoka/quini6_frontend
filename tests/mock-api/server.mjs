@@ -112,8 +112,36 @@ function readBody(req) {
 // In-memory session store (per worker, cleared on restart)
 const sessions = new Map();
 
+// JWT token store (per worker, cleared on restart)
+const refreshTokens = new Map(); // refreshToken -> { email, role, createdAt }
+
 // In-memory Sentry envelope store for integration tests
 const sentryEnvelopes = [];
+
+// Simple JWT-like token generation (not cryptographically secure, for testing only)
+function generateToken(prefix = 'token') {
+  return `${prefix}-${randomUUID()}`;
+}
+
+function createAccessToken(email, role) {
+  // Simple JWT-like structure: header.payload.signature (mock)
+  const payload = { email, role, iat: Date.now(), exp: Date.now() + 30 * 60 * 1000 }; // 30 min
+  return `mock-access-${btoa(JSON.stringify(payload))}`;
+}
+
+function createRefreshToken(email, role) {
+  const token = generateToken('refresh');
+  refreshTokens.set(token, { email, role, createdAt: Date.now() });
+  return token;
+}
+
+function verifyRefreshToken(token) {
+  return refreshTokens.get(token) ?? null;
+}
+
+function revokeRefreshToken(token) {
+  refreshTokens.delete(token);
+}
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', `http://localhost:${PORT}`);
@@ -190,59 +218,140 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // Admin login
+  // Admin login (JWT-based)
   if (path === '/api/admin/auth/login' && req.method === 'POST') {
     const body = await readBody(req);
     const email = body?.email ?? '';
     const password = body?.password ?? '';
 
+    console.log(`[Mock API W${WORKER_ID}] Login attempt: email=${email}, password=${password ? '***' : 'empty'}`);
+
     if (email === 'admin@quini6.com' && password === 'password123') {
-      const sessionId = `session-${WORKER_ID}-${randomUUID()}`;
+      const accessToken = createAccessToken(email, 'admin');
+      const refreshToken = createRefreshToken(email, 'admin');
+      console.log(`[Mock API W${WORKER_ID}] Login success, tokens issued`);
+      const sessionId = 'mock-session-' + randomUUID();
+      // Store session in map for /me validation
       sessions.set(sessionId, { email, role: 'admin', createdAt: Date.now() });
-      console.log(`[Mock API W${WORKER_ID}] Login success, session:`, sessionId);
-      sendJson(res, 200, { user: { email, role: 'admin' } }, req, {
-        'Set-Cookie': [
-          `session=${sessionId}; Path=/; HttpOnly; SameSite=Lax`,
-          'csrf_token=test-csrf-token; Path=/; SameSite=Lax'
-        ],
+      sendJson(res, 200, { 
+        accessToken, 
+        refreshToken,
+        user: { email, role: 'admin' } 
+      }, req, {
+        'Set-Cookie': `admin_session=${sessionId}; Path=/; HttpOnly; SameSite=Lax; Max-Age=1800`
       });
     } else {
+      console.log(`[Mock API W${WORKER_ID}] Login failed: invalid credentials`);
       sendJson(res, 401, { message: 'Credenciales inválidas' }, req);
     }
     return;
   }
 
-  // Get current user
+  // Get current user (supports both cookie and JWT auth)
   if (path === '/api/admin/auth/me' && req.method === 'GET') {
+    // Check JWT Authorization header first
+    const authHeader = req.headers.authorization || '';
+    if (authHeader.startsWith('Bearer ')) {
+      const token = authHeader.slice(7);
+      // Mock JWT validation - check if it's our mock token
+      if (token.startsWith('mock-access-')) {
+        try {
+          const payload = JSON.parse(atob(token.replace('mock-access-', '')));
+          if (payload.exp > Date.now()) {
+            sendJson(res, 200, { user: { email: payload.email, role: payload.role } }, req);
+            return;
+          }
+        } catch (e) {
+          // Invalid token format
+        }
+      }
+    }
+    
+    // Fallback to cookie-based session (for backward compat)
     const cookie = req.headers.cookie || '';
     const sessionMatch = cookie.match(/session=([^;]+)/);
     if (sessionMatch && sessions.has(sessionMatch[1])) {
       const session = sessions.get(sessionMatch[1]);
       sendJson(res, 200, { user: { email: session.email, role: session.role } }, req);
-    } else if (sessionMatch && (sessionMatch[1].startsWith('session-') || sessionMatch[1] === 'test-session')) {
+      return;
+    }
+    
+    // Check for admin_session cookie (set by backend)
+    const adminSessionMatch = cookie.match(/admin_session=([^;]+)/);
+    if (adminSessionMatch && sessions.has(adminSessionMatch[1])) {
+      const session = sessions.get(adminSessionMatch[1]);
+      sendJson(res, 200, { user: { email: session.email, role: session.role } }, req);
+      return;
+    } else if (adminSessionMatch && (adminSessionMatch[1].startsWith('mock-session-') || adminSessionMatch[1] === 'test-session')) {
+      // Accept mock session pattern for E2E tests
+      sendJson(res, 200, { user: { email: 'admin@quini6.com', role: 'admin' } }, req);
+      return;
+    }
+    
+    if (sessionMatch && (sessionMatch[1].startsWith('session-') || sessionMatch[1] === 'test-session')) {
       // Accept any test session pattern for E2E tests (global-setup creates session in different worker)
       // Also accept 'test-session' as a fixed test session ID
       sendJson(res, 200, { user: { email: 'admin@quini6.com', role: 'admin' } }, req);
-    } else {
-      sendJson(res, 401, { message: 'No autorizado' }, req);
+      return;
     }
+    
+    sendJson(res, 401, { message: 'No autorizado' }, req);
     return;
   }
 
   // Logout
   if (path === '/api/admin/auth/logout' && req.method === 'POST') {
+    // Support both cookie and JWT logout
+    const authHeader = req.headers.authorization || '';
+    if (authHeader.startsWith('Bearer ')) {
+      const token = authHeader.slice(7);
+      if (token.startsWith('mock-access-')) {
+        try {
+          const payload = JSON.parse(atob(token.replace('mock-access-', '')));
+          // In a real implementation, we'd add the token to a blocklist
+          // For mock, we just acknowledge
+        } catch (e) {}
+      }
+    }
+    // Also clear cookie session
     const cookie = req.headers.cookie || '';
     const sessionMatch = cookie.match(/session=([^;]+)/);
     if (sessionMatch) {
       sessions.delete(sessionMatch[1]);
     }
+    const adminSessionMatch = cookie.match(/admin_session=([^;]+)/);
+    if (adminSessionMatch) {
+      sessions.delete(adminSessionMatch[1]);
+    }
     res.writeHead(200, {
       'Content-Type': 'application/json',
       'Access-Control-Allow-Origin': req.headers.origin || '*',
       'Access-Control-Allow-Credentials': 'true',
-      'Set-Cookie': 'session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0',
+      'Set-Cookie': 'session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0, admin_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0',
     });
     res.end(JSON.stringify({ success: true }));
+    return;
+  }
+
+  // Refresh token endpoint
+  if (path === '/api/admin/auth/refresh' && req.method === 'POST') {
+    const body = await readBody(req);
+    const refreshToken = body?.refreshToken ?? '';
+    
+    const tokenData = verifyRefreshToken(refreshToken);
+    if (tokenData) {
+      // Rotate refresh token
+      const newRefreshToken = createRefreshToken(tokenData.email, tokenData.role);
+      revokeRefreshToken(refreshToken);
+      const newAccessToken = createAccessToken(tokenData.email, tokenData.role);
+      
+      sendJson(res, 200, {
+        accessToken: newAccessToken,
+        refreshToken: newRefreshToken,
+      }, req);
+    } else {
+      sendJson(res, 401, { message: 'Invalid refresh token' }, req);
+    }
     return;
   }
 
@@ -252,25 +361,61 @@ const server = http.createServer(async (req, res) => {
       cookies: req.headers.cookie || 'none',
       origin: req.headers.origin || 'none',
       sessions: Array.from(sessions.keys()),
+      refreshTokens: Array.from(refreshTokens.keys()),
     }, req);
     return;
   }
 
-  // Admin draws
+  // Admin draws (supports JWT auth)
   if (path === '/api/admin/draws' && req.method === 'GET') {
-    const page = Number(url.searchParams.get('page') ?? '1');
-    const limit = Number(url.searchParams.get('limit') ?? '20');
-    const year = url.searchParams.get('year');
-    const draws = generateDraws();
-    const filtered = year ? draws.filter((draw) => draw.drawDate.startsWith(year)) : draws;
-    const start = (page - 1) * limit;
-    sendJson(res, 200, {
-      data: filtered.slice(start, start + limit).map(toSummary),
-      page,
-      limit,
-      total: filtered.length,
-      totalPages: Math.max(1, Math.ceil(filtered.length / limit)),
-    }, req);
+    // Check JWT Authorization header
+    const authHeader = req.headers.authorization || '';
+    if (authHeader.startsWith('Bearer ')) {
+      const token = authHeader.slice(7);
+      if (token.startsWith('mock-access-')) {
+        try {
+          const payload = JSON.parse(atob(token.replace('mock-access-', '')));
+          if (payload.exp > Date.now()) {
+            const page = Number(url.searchParams.get('page') ?? '1');
+            const limit = Number(url.searchParams.get('limit') ?? '20');
+            const year = url.searchParams.get('year');
+            const draws = generateDraws();
+            const filtered = year ? draws.filter((draw) => draw.drawDate.startsWith(year)) : draws;
+            const start = (page - 1) * limit;
+            sendJson(res, 200, {
+              data: filtered.slice(start, start + limit).map(toSummary),
+              page,
+              limit,
+              total: filtered.length,
+              totalPages: Math.max(1, Math.ceil(filtered.length / limit)),
+            }, req);
+            return;
+          }
+        } catch (e) {}
+      }
+    }
+    
+    // Fallback to cookie session
+    const cookie = req.headers.cookie || '';
+    const sessionMatch = cookie.match(/session=([^;]+)/);
+    if (sessionMatch && (sessionMatch[1].startsWith('session-') || sessionMatch[1] === 'test-session')) {
+      const page = Number(url.searchParams.get('page') ?? '1');
+      const limit = Number(url.searchParams.get('limit') ?? '20');
+      const year = url.searchParams.get('year');
+      const draws = generateDraws();
+      const filtered = year ? draws.filter((draw) => draw.drawDate.startsWith(year)) : draws;
+      const start = (page - 1) * limit;
+      sendJson(res, 200, {
+        data: filtered.slice(start, start + limit).map(toSummary),
+        page,
+        limit,
+        total: filtered.length,
+        totalPages: Math.max(1, Math.ceil(filtered.length / limit)),
+      }, req);
+      return;
+    }
+    
+    sendJson(res, 401, { message: 'No autorizado' }, req);
     return;
   }
 
@@ -281,7 +426,7 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // List draws
+  // List draws (public endpoint, no auth required)
   if (path === '/api/draws' && req.method === 'GET') {
     const page = Number(url.searchParams.get('page') ?? '1');
     const limit = Number(url.searchParams.get('limit') ?? '20');

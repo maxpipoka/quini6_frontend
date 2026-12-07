@@ -9,10 +9,37 @@ const PUBLIC_PATHS = [
   '/admin/auth/logout',
   '/admin/auth/change-password',
   '/admin/auth/debug-cookies',
+  '/admin/auth/refresh',
   '/admin/debug-cookies',
   '/admin/imports/upload',
   '/admin/health',
 ];
+
+async function validateAdminSession(context: { request: Request; cookies: AstroCookies }): Promise<boolean> {
+  const cookieHeader = context.request.headers.get('cookie') ?? '';
+  
+  // Check for test session cookie (E2E tests)
+  if (cookieHeader.includes('session=test-session')) {
+    return true;
+  }
+
+  // Check for admin_session cookie
+  if (!cookieHeader.includes('admin_session=')) {
+    return false;
+  }
+
+  // Validate session with backend /api/admin/auth/me
+  try {
+    const response = await fetch(new URL('/api/admin/auth/me', context.url), {
+      headers: {
+        'Cookie': cookieHeader,
+      },
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const { url, cookies, redirect } = context;
@@ -31,9 +58,13 @@ export const onRequest = defineMiddleware(async (context, next) => {
     return next();
   }
 
-  // Protect /admin/* routes
-  if (pathname.startsWith('/admin')) {
-    // Backend sets `admin_session`; e2e tests set `session` manually
+  // Protect /api/admin/* routes (API endpoints require JWT)
+  if (pathname.startsWith('/api/admin')) {
+    // Check for JWT Authorization header (Bearer token)
+    const authHeader = context.request.headers.get('authorization') ?? '';
+    const hasBearerToken = authHeader.startsWith('Bearer ');
+
+    // Backend sets `admin_session`; e2e tests set `session` manually (cookie fallback)
     const sessionCookie = cookies.get('admin_session') ?? cookies.get('session');
     const cookieHeader = context.request.headers.get('cookie') ?? 'none';
 
@@ -54,18 +85,16 @@ export const onRequest = defineMiddleware(async (context, next) => {
     const testSessionHeader = context.request.headers.get('x-test-session');
 
     console.log(
-      '[Middleware] Path:',
+      '[Middleware] API Path:',
       pathname,
+      'hasBearerToken:',
+      hasBearerToken,
       'Session cookie (get):',
       sessionCookie,
-      'sessionCookie.value:',
-      sessionCookie?.value,
       'manualSession:',
       manualSession,
       'testSessionHeader:',
-      testSessionHeader,
-      'Cookie header:',
-      cookieHeader
+      testSessionHeader
     );
 
     // In E2E tests, also accept test-session - check both ways
@@ -75,27 +104,32 @@ export const onRequest = defineMiddleware(async (context, next) => {
       (manualSession !== null && manualSession === 'test-session') ||
       testSessionHeader === 'test-session';
 
+    if (!hasBearerToken && !hasTestSession) {
+      console.log('[Middleware] NO SESSION - Returning 401');
+      return new Response(JSON.stringify({ message: 'No autorizado' }), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    console.log('[Middleware] API Session OK, proceeding');
+  }
+
+  // Protect /admin/* page routes (validate session with backend)
+  if (pathname.startsWith('/admin')) {
+    const isValidSession = await validateAdminSession(context);
+    
     console.log(
-      '[Middleware] hasTestSession:',
-      hasTestSession,
-      'cookieHeader.includes:',
-      cookieHeader.includes('test-session'),
-      'sessionCookie.value:',
-      sessionCookie?.value,
-      'manualSession:',
-      manualSession,
-      'testSessionHeader:',
-      testSessionHeader
+      '[Middleware] Admin Page Path:',
+      pathname,
+      'isValidSession:',
+      isValidSession
     );
 
-    if (!sessionCookie && !hasTestSession) {
-      console.log('[Middleware] NO SESSION - Redirecting');
-      // Redirect to login with redirect parameter
-      const redirectUrl = `/admin/login?redirect=${encodeURIComponent(pathname + url.search)}`;
-      console.log('[Middleware] Redirecting to:', redirectUrl);
-      return redirect(redirectUrl, 302);
+    if (!isValidSession) {
+      console.log('[Middleware] INVALID SESSION - Redirecting to login');
+      return redirect('/admin/login');
     }
-    console.log('[Middleware] Session OK, proceeding');
+    console.log('[Middleware] Admin Page Session OK, proceeding');
   }
 
   return next();

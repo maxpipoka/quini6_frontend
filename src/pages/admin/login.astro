@@ -11,7 +11,7 @@ import Layout from './layout.astro';
         </h1>
         <p class="mb-8 text-center text-text-secondary">Inicia sesión para gestionar sorteos</p>
 
-        <form id="login-form" class="space-y-6" novalidate>
+        <form id="login-form" class="space-y-6" novalidate method="POST">
           <div>
             <label htmlFor="email" class="mb-2 block text-sm font-medium text-text-primary"
               >Email</label
@@ -57,14 +57,16 @@ import Layout from './layout.astro';
     </div>
   </div>
 
-  <script type="module">
+  <script is:inline>
     // Inline trackEvent to avoid module import issues in inline scripts
-    function trackEvent(name: string, props?: Record<string, unknown>): void {
+    function trackEvent(name, props) {
       console.log('[Login] trackEvent called:', name, props);
       if (typeof window === 'undefined') return;
       const plausible = window.plausible;
       if (!plausible) {
-        if (import.meta.env?.DEV) {
+        // Check if in development mode via environment variable
+        const isDev = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+        if (isDev) {
           console.debug('[Analytics] Plausible not available, skipping event:', name, props);
         }
         return;
@@ -73,7 +75,8 @@ import Layout from './layout.astro';
         plausible(name, { props: props ?? {} });
         console.log('[Login] Plausible event sent:', name);
       } catch (error) {
-        if (import.meta.env?.DEV) {
+        const isDev = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+        if (isDev) {
           console.warn('[Analytics] Failed to track event:', name, error);
         }
       }
@@ -136,13 +139,20 @@ import Layout from './layout.astro';
           localStorage.setItem('quini6_refresh_token', result.refreshToken);
         }
 
+        // Verify tokens were stored before redirect
+        console.log('[Login] Verifying storage:', {
+          accessToken: !!sessionStorage.getItem('quini6_access_token'),
+          refreshToken: !!localStorage.getItem('quini6_refresh_token'),
+        });
+
         // Redirect to admin draws or the redirect param
         const urlParams = new URLSearchParams(window.location.search);
         const redirect = urlParams.get('redirect') || '/admin/draws';
         console.log('REDIRECTING TO:', redirect);
-        console.log('CURRENT HREF BEFORE:', window.location.href);
-        window.location.href = redirect;
-        console.log('CURRENT HREF AFTER:', window.location.href);
+        // Use setTimeout to allow storage to persist before navigation
+        setTimeout(() => {
+          window.location.href = redirect;
+        }, 0);
       } catch (error) {
         console.log('LOGIN ERROR:', error);
         if (!errorMessage.textContent.includes('admin_login_failed')) {

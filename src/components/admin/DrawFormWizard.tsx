@@ -250,7 +250,11 @@ export function DrawFormWizard({
 
     let cancelled = false;
 
-    fetch(`/api/admin/draws/${editRequest.id}`, { credentials: 'include' })
+    fetch(`/api/admin/draws/${editRequest.id}`, {
+        headers: {
+          'Authorization': `Bearer ${sessionStorage.getItem('quini6_access_token')}`,
+        },
+      })
       .then(async (res) => {
         if (!res.ok) throw new Error('Error al cargar sorteo');
         const json: unknown = await res.json();
