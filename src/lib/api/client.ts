@@ -158,9 +158,9 @@ export class ApiClient {
             // Handle 401 - trigger token refresh and retry once
             if (response.status === 401 && !request.headers.get('x-retry-after-401')) {
               request.headers.set('x-retry-after-401', 'true');
-              
+
               await this.handleTokenRefresh();
-              
+
               // Retry the request with new token
               const newAccessToken = getAccessToken();
               if (newAccessToken) {
@@ -536,7 +536,11 @@ class ApiClientWithFallback {
     this.fallback = fallback;
   }
 
-  private async requestWithFallback<T>(method: string, url: string, options: RequestOptions = {}): Promise<T> {
+  private async requestWithFallback<T>(
+    method: string,
+    url: string,
+    options: RequestOptions = {}
+  ): Promise<T> {
     try {
       return await this.primary.request<T>(method, url, options);
     } catch (error) {
@@ -585,7 +589,7 @@ class ApiClientWithFallback {
 // Create a Proxy that delegates unknown methods to primary with fallback
 function createApiClientWithFallbackProxy(primary: ApiClient, fallback: ApiClient): ApiClient {
   const wrapper = new ApiClientWithFallback(primary, fallback);
-  
+
   return new Proxy(wrapper, {
     get(target, prop, receiver) {
       // First check if it's on the wrapper
@@ -596,7 +600,7 @@ function createApiClientWithFallbackProxy(primary: ApiClient, fallback: ApiClien
         }
         return wrapperValue;
       }
-      
+
       // Then check primary client
       const primaryValue = Reflect.get(primary, prop);
       if (typeof primaryValue === 'function') {
@@ -616,7 +620,7 @@ function createApiClientWithFallbackProxy(primary: ApiClient, fallback: ApiClien
           }
         };
       }
-      
+
       return primaryValue;
     },
   }) as unknown as ApiClient;
@@ -635,13 +639,13 @@ export function getApiClient(): ApiClient {
 
 export function getApiClientWithFallback(): ApiClient {
   const primary = getApiClient();
-  
+
   if (!import.meta.env.DEV) {
     return primary;
   }
 
   if (!apiClientInstanceDevFallback) {
-    const fallbackUrl = import.meta.env.VITE_API_PROXY_TARGET 
+    const fallbackUrl = import.meta.env.VITE_API_PROXY_TARGET
       ? `${import.meta.env.VITE_API_PROXY_TARGET}/api`
       : 'http://localhost:3001/api';
     apiClientInstanceDevFallback = createApiClient({ baseUrl: fallbackUrl });

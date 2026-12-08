@@ -120,21 +120,18 @@ function NumberField(props: NumberFieldProps) {
           placeholder-text-muted transition-colors
           duration-150 focus:outline-none
           focus-visible:ring-2 focus-visible:ring-offset-0
-          disabled:cursor-not-allowed disabled:bg-neutral-50
-          disabled:opacity-50 dark:disabled:bg-neutral-800
+          disabled:cursor-not-allowed disabled:bg-neutral-100
+          disabled:opacity-50
           ${
             displayError
-              ? 'dark:focus-visible:ring-error-900/30 border-error-500 focus-visible:border-error-500 focus-visible:ring-error-100'
-              : 'border-border focus-visible:border-focus focus-visible:ring-focus-ring'
+              ? 'border-error-500 focus-visible:border-error-500 focus-visible:ring-error-100'
+              : 'border-border focus-visible:border-primary-500 focus-visible:ring-primary-200'
           }
         `}
         placeholder="--"
       />
       {displayError && (
-        <p
-          className="absolute bottom-full left-0 mb-1 text-xs text-error-600 dark:text-error-400"
-          role="alert"
-        >
+        <p className="absolute bottom-full left-0 mb-1 text-xs text-error-600" role="alert">
           {displayError}
         </p>
       )}

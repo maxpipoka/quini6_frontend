@@ -65,7 +65,8 @@ import Layout from './layout.astro';
       const plausible = window.plausible;
       if (!plausible) {
         // Check if in development mode via environment variable
-        const isDev = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+        const isDev =
+          window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
         if (isDev) {
           console.debug('[Analytics] Plausible not available, skipping event:', name, props);
         }
@@ -75,7 +76,8 @@ import Layout from './layout.astro';
         plausible(name, { props: props ?? {} });
         console.log('[Login] Plausible event sent:', name);
       } catch (error) {
-        const isDev = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+        const isDev =
+          window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
         if (isDev) {
           console.warn('[Analytics] Failed to track event:', name, error);
         }
@@ -84,7 +86,7 @@ import Layout from './layout.astro';
 
     // Import AuthProvider context - we'll use a global approach for inline script
     // The AuthProvider is mounted at /admin/layout.astro level
-    
+
     const form = document.getElementById('login-form');
     const submitBtn = document.getElementById('submit-btn');
     const errorMessage = document.getElementById('error-message');

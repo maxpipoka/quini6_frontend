@@ -251,10 +251,10 @@ export function DrawFormWizard({
     let cancelled = false;
 
     fetch(`/api/admin/draws/${editRequest.id}`, {
-        headers: {
-          'Authorization': `Bearer ${sessionStorage.getItem('quini6_access_token')}`,
-        },
-      })
+      headers: {
+        Authorization: `Bearer ${sessionStorage.getItem('quini6_access_token')}`,
+      },
+    })
       .then(async (res) => {
         if (!res.ok) throw new Error('Error al cargar sorteo');
         const json: unknown = await res.json();
@@ -384,7 +384,7 @@ export function DrawFormWizard({
             isComplete
               ? 'bg-primary-600 text-white'
               : isCurrent
-                ? 'bg-primary-100 border-2 border-primary-500 text-primary-600 dark:bg-primary-900/30 dark:text-primary-400'
+                ? 'dark:bg-primary-900/30 border-2 border-primary-500 bg-primary-100 text-primary-600 dark:text-primary-400'
                 : 'border-2 border-border bg-surface text-text-muted'
           }`}
         >
@@ -441,7 +441,11 @@ export function DrawFormWizard({
             aria-describedby={state.officialNumberError ? 'official-number-error' : undefined}
           />
           {state.officialNumberError && (
-            <p id="official-number-error" className="mt-1 text-sm text-error-600 dark:text-error-400" role="alert">
+            <p
+              id="official-number-error"
+              className="mt-1 text-sm text-error-600 dark:text-error-400"
+              role="alert"
+            >
               {state.officialNumberError}
             </p>
           )}
@@ -465,7 +469,11 @@ export function DrawFormWizard({
             aria-describedby={state.drawDateError ? 'draw-date-error' : undefined}
           />
           {state.drawDateError && (
-            <p id="draw-date-error" className="mt-1 text-sm text-error-600 dark:text-error-400" role="alert">
+            <p
+              id="draw-date-error"
+              className="mt-1 text-sm text-error-600 dark:text-error-400"
+              role="alert"
+            >
               {state.drawDateError}
             </p>
           )}
@@ -511,7 +519,7 @@ export function DrawFormWizard({
 
       {state.submitError && (
         <div
-          className="bg-error-50 border-error-200 flex items-center gap-2 rounded-lg border p-3 text-error-600 dark:bg-error-900/20 dark:border-error-800 dark:text-error-400"
+          className="border-error-200 dark:bg-error-900/20 dark:border-error-800 flex items-center gap-2 rounded-lg border bg-error-50 p-3 text-error-600 dark:text-error-400"
           role="alert"
         >
           <AlertCircle className="size-5 flex-shrink-0" aria-hidden="true" />

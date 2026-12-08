@@ -39,7 +39,9 @@ test.describe('Health Check Page E2E', () => {
     await refreshButton.click();
 
     // Wait for async health data to load - wait for version text which appears when apiHealth is populated
-    await adminPage.waitForSelector('[data-testid="api-status-card"] >> text=v1.0.0-test', { timeout: 20000 });
+    await adminPage.waitForSelector('[data-testid="api-status-card"] >> text=v1.0.0-test', {
+      timeout: 20000,
+    });
 
     // Verify status badges (green for ok, yellow for degraded, red for down)
     const apiStatusBadge = adminPage.locator('[data-testid="api-status-card"] .inline-flex');
@@ -82,7 +84,9 @@ test.describe('Health Check Page E2E', () => {
     await refreshButton.click();
 
     // Wait for async health data to load - wait for version text which appears when apiHealth is populated
-    await adminPage.waitForSelector('[data-testid="api-status-card"] >> text=v1.0.0-test', { timeout: 20000 });
+    await adminPage.waitForSelector('[data-testid="api-status-card"] >> text=v1.0.0-test', {
+      timeout: 20000,
+    });
 
     // Click history toggle
     const historyToggle = adminPage.locator('[data-testid="history-toggle"]');
@@ -209,8 +213,12 @@ test.describe('Health Check Page E2E', () => {
     await refreshButton.click();
 
     // Wait for async health data to load - wait for version text which appears when apiHealth is populated
-    await adminPage.waitForSelector('[data-testid="api-status-card"] >> text=v1.0.0-test', { timeout: 20000 });
-    await adminPage.waitForSelector('[data-testid="db-status-card"] >> text=15.5ms', { timeout: 20000 });
+    await adminPage.waitForSelector('[data-testid="api-status-card"] >> text=v1.0.0-test', {
+      timeout: 20000,
+    });
+    await adminPage.waitForSelector('[data-testid="db-status-card"] >> text=15.5ms', {
+      timeout: 20000,
+    });
 
     // Check that status badges have appropriate color classes
     // The exact color depends on the actual API response

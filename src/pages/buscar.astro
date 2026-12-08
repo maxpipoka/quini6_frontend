@@ -30,7 +30,9 @@ const apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
         </p>
       </header>
 
-      <SearchForm client:visible apiBaseUrl={apiBaseUrl} />
+      <div class="rounded-xl bg-gradient-to-br from-primary-600 to-primary-700 p-6 md:p-8">
+        <SearchForm client:visible apiBaseUrl={apiBaseUrl} />
+      </div>
     </Container>
   </main>
 

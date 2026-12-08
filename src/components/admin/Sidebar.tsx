@@ -1,4 +1,4 @@
-import { useState, useEffect, useContext } from 'react';
+import { useState } from 'react';
 import {
   LayoutDashboard,
   Settings,
@@ -23,7 +23,6 @@ const AUTH_NAV_ITEMS = [{ href: '/admin/health', label: 'Salud del sistema', ico
 
 export function Sidebar({ isCollapsed = false, onToggle }: SidebarProps) {
   const [collapsed, setCollapsed] = useState(isCollapsed);
-  const [currentPath, setCurrentPath] = useState('');
   const { user, isLoading, logout } = useAuth();
   const STORAGE_KEY = 'sidebar-collapsed';
 
@@ -35,24 +34,27 @@ export function Sidebar({ isCollapsed = false, onToggle }: SidebarProps) {
         style={{ width: 'var(--sidebar-width)' }}
         aria-label="Navegación principal"
       >
-        <nav className="flex-1 space-y-1 overflow-y-auto p-4" style={{ minWidth: 'var(--sidebar-w-16-width)' }}>
+        <nav
+          className="flex-1 space-y-1 overflow-y-auto p-4"
+          style={{ minWidth: 'var(--sidebar-w-16-width)' }}
+        >
           <ul className="space-y-1">
             <li>
               <div className="flex items-center gap-3 rounded-lg px-3 py-2.5">
                 <div className="size-5 flex-shrink-0" aria-hidden="true" />
-                <div className="h-4 w-24 bg-border animate-pulse rounded" />
+                <div className="h-4 w-24 animate-pulse rounded bg-border" />
               </div>
             </li>
             <li>
               <div className="flex items-center gap-3 rounded-lg px-3 py-2.5">
                 <div className="size-5 flex-shrink-0" aria-hidden="true" />
-                <div className="h-4 w-32 bg-border animate-pulse rounded" />
+                <div className="h-4 w-32 animate-pulse rounded bg-border" />
               </div>
             </li>
           </ul>
         </nav>
         <div className="border-t border-border p-4">
-          <div className="h-12 w-full bg-border animate-pulse rounded" />
+          <div className="h-12 w-full animate-pulse rounded bg-border" />
         </div>
       </aside>
     );
@@ -89,8 +91,8 @@ export function Sidebar({ isCollapsed = false, onToggle }: SidebarProps) {
             <li key={href}>
               <a
                 href={href}
-                className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-text-secondary transition-colors hover:bg-surface hover:text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 ${
-                  currentPath === href ? 'bg-primary-100 text-primary-600 dark:bg-primary-900/30 dark:text-primary-400' : ''
+                className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-text-secondary transition-colors hover:bg-primary-50 hover:text-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 ${
+                  currentPath === href ? 'bg-primary-100 text-primary-600' : ''
                 }`}
                 title={collapsed ? label : undefined}
               >
@@ -106,7 +108,7 @@ export function Sidebar({ isCollapsed = false, onToggle }: SidebarProps) {
         {!collapsed && user && (
           <button
             onClick={handleLogout}
-            className="bg-error-50 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-error-600 dark:bg-error-900/20 dark:text-error-400 transition-colors hover:bg-error-100 dark:hover:bg-error-900/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-error-500 focus-visible:ring-offset-2"
+            className="flex w-full items-center gap-3 rounded-lg bg-error-50 px-3 py-2.5 text-error-600 transition-colors hover:bg-error-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-error-500 focus-visible:ring-offset-2"
           >
             <LogOut className="size-5 flex-shrink-0" aria-hidden="true" />
             <span className="font-medium">Cerrar sesión</span>
@@ -115,7 +117,7 @@ export function Sidebar({ isCollapsed = false, onToggle }: SidebarProps) {
 
         <button
           onClick={toggle}
-          className={`flex w-full items-center justify-center rounded-lg px-3 py-2 text-text-secondary transition-colors hover:bg-surface hover:text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 ${
+          className={`flex w-full items-center justify-center rounded-lg px-3 py-2 text-text-secondary transition-colors hover:bg-primary-50 hover:text-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 ${
             collapsed ? 'ml-auto' : ''
           }`}
           aria-label={collapsed ? 'Expandir menú' : 'Colapsar menú'}

@@ -308,10 +308,7 @@ export const ImportWizard: React.FC<Props> = ({ onImportSuccess }) => {
   const renderUploadStep = () => (
     <div className="space-y-6">
       <div className="text-center">
-        <UploadIcon
-          className="mx-auto size-16 text-text-muted"
-          aria-hidden={true}
-        />
+        <UploadIcon className="mx-auto size-16 text-text-muted" aria-hidden={true} />
         <h2 className="mt-4 text-xl font-semibold text-text-primary">
           Importar sorteos masivamente
         </h2>
@@ -417,26 +414,20 @@ export const ImportWizard: React.FC<Props> = ({ onImportSuccess }) => {
 
   const renderConfirmStep = () => (
     <div className="space-y-6">
-      <h2 className="text-xl font-semibold text-text-primary">
-        Confirmar importación
-      </h2>
+      <h2 className="text-xl font-semibold text-text-primary">Confirmar importación</h2>
 
       <PolicySelect value={policy} onChange={setPolicy} validCount={selectedRows.size} />
 
-      <div className="rounded-lg border border-border bg-surface/50 p-4">
+      <div className="bg-surface/50 rounded-lg border border-border p-4">
         <h3 className="mb-2 font-medium text-text-primary">Resumen</h3>
         <dl className="space-y-1 text-sm">
           <div className="flex justify-between">
             <dt className="text-text-secondary">Filas seleccionadas:</dt>
-            <dd className="font-medium text-text-primary">
-              {selectedRows.size}
-            </dd>
+            <dd className="font-medium text-text-primary">{selectedRows.size}</dd>
           </div>
           <div className="flex justify-between">
             <dt className="text-text-secondary">Política de conflicto:</dt>
-            <dd className="font-medium capitalize text-text-primary">
-              {policy}
-            </dd>
+            <dd className="font-medium capitalize text-text-primary">{policy}</dd>
           </div>
         </dl>
       </div>
@@ -505,9 +496,7 @@ export const ImportWizard: React.FC<Props> = ({ onImportSuccess }) => {
         <h2 className="text-xl font-semibold text-text-primary">
           {toast?.title ?? 'Importación completada'}
         </h2>
-        {toast?.message && (
-          <p className="text-text-secondary">{toast.message}</p>
-        )}
+        {toast?.message && <p className="text-text-secondary">{toast.message}</p>}
 
         <div className="flex justify-center gap-3">
           <Button variant="secondary" onClick={handleReset}>

@@ -1,6 +1,6 @@
 [**Quini6 Frontend v0.0.1**](../../README.md)
 
-***
+---
 
 [Quini6 Frontend](../../modules.md) / lib/sitemap-generator
 
@@ -20,7 +20,7 @@
 
 Renames and re-exports [SITE_URL](../../config/site/variables/SITE_URL.md)
 
-***
+---
 
 ### SITE\_URL
 

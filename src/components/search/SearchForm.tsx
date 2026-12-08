@@ -5,11 +5,12 @@ import { MODALITY_LABELS } from '../../lib/schemas';
 import type { ExactSearchResponse, Modality } from '../../lib/schemas';
 import { trackEvent } from '../../lib/analytics';
 
-const MODALITY_COLORS: Record<Modality, 'primary' | 'secondary' | 'success' | 'warning'> = {
+// Updated modality colors per new design
+const MODALITY_COLORS: Record<Modality, 'primary' | 'secondary' | 'violet' | 'orange'> = {
   TRADICIONAL: 'primary',
   LA_SEGUNDA: 'secondary',
-  REVANCHA: 'success',
-  SIEMPRE_SALE: 'warning',
+  REVANCHA: 'violet',
+  SIEMPRE_SALE: 'orange',
 };
 
 function formatLongDate(isoDate: string): string {
@@ -103,20 +104,20 @@ export const SearchForm: React.FC<SearchFormProps> = ({ apiBaseUrl }) => {
   return (
     <div>
       <form
-        className="card-elevated p-6 md:p-8"
+        className="rounded-xl bg-gradient-to-br from-primary-600 to-primary-700 p-6 text-white md:p-8"
         onSubmit={handleSubmit}
         noValidate
         data-testid="search-form"
       >
         <div className="mb-6">
-          <p className="mb-3 block text-sm font-medium text-text-secondary">Sus 6 números</p>
+          <p className="mb-3 block text-sm font-medium text-white/80">Sus 6 números</p>
           <NumberInput value={numbers} onChange={(value) => setNumbers(value)} autoAdvance={true} />
         </div>
 
         <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
           <button
             type="button"
-            className="rounded-lg border border-border bg-surface px-4 py-2 font-medium text-text-primary transition-colors hover:bg-surface-elevated focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+            className="rounded-lg border border-white/30 bg-transparent px-4 py-2 font-medium text-white transition-colors hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400 focus-visible:ring-offset-2 focus-visible:ring-offset-primary-700"
             onClick={handleClear}
           >
             Limpiar
@@ -124,7 +125,7 @@ export const SearchForm: React.FC<SearchFormProps> = ({ apiBaseUrl }) => {
           <button
             type="submit"
             data-testid="search-button"
-            className="rounded-lg bg-primary-600 px-4 py-2 font-medium text-white transition-colors hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-lg bg-accent-500 px-4 py-2 font-medium text-neutral-900 transition-colors hover:bg-accent-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400 focus-visible:ring-offset-2 focus-visible:ring-offset-primary-700 disabled:cursor-not-allowed disabled:opacity-50"
             disabled={status === 'loading'}
           >
             {status === 'loading' ? 'Buscando...' : 'Buscar combinación'}
@@ -182,7 +183,7 @@ export const SearchForm: React.FC<SearchFormProps> = ({ apiBaseUrl }) => {
                       </p>
                       <p className="text-text-secondary">{formatLongDate(match.drawDate)}</p>
                     </div>
-                    <span className="rounded-full bg-primary-50 px-3 py-1 text-xs font-semibold text-primary-600 dark:bg-primary-900/30 dark:text-primary-400">
+                    <span className="dark:bg-primary-900/30 rounded-full bg-primary-50 px-3 py-1 text-xs font-semibold text-primary-600 dark:text-primary-400">
                       {MODALITY_LABELS[match.modality as Modality] ?? match.modality}
                     </span>
                   </div>

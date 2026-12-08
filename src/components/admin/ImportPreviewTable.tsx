@@ -98,10 +98,7 @@ export const ImportPreviewTable: React.FC<Props> = ({
   ];
 
   return (
-    <div
-      className="overflow-x-auto rounded-lg border border-border"
-      data-testid="import-preview"
-    >
+    <div className="overflow-x-auto rounded-lg border border-border" data-testid="import-preview">
       <table className="w-full text-sm" role="grid">
         <thead className="bg-surface/50">
           <tr>
@@ -109,9 +106,7 @@ export const ImportPreviewTable: React.FC<Props> = ({
               <th
                 key={col.id}
                 className={`px-3 py-2 text-left font-medium text-text-secondary ${
-                  col.sortable
-                    ? 'cursor-pointer select-none hover:bg-surface'
-                    : ''
+                  col.sortable ? 'cursor-pointer select-none hover:bg-surface' : ''
                 }`}
                 style={{ width: col.width }}
                 onClick={() => col.sortable && handleSort(col.id)}
@@ -160,7 +155,7 @@ export const ImportPreviewTable: React.FC<Props> = ({
               <React.Fragment key={row.rowNumber}>
                 <tr
                   className={`transition-colors ${
-                    row.isValid ? '' : 'bg-error-50 dark:bg-error-900/10'
+                    row.isValid ? '' : 'dark:bg-error-900/10 bg-error-50'
                   }`}
                 >
                   <td className="px-3 py-2 text-text-primary">
@@ -173,12 +168,10 @@ export const ImportPreviewTable: React.FC<Props> = ({
                       disabled={!row.isValid}
                     />
                   </td>
-                  <td className="px-3 py-2 text-text-primary">
-                    {row.rowNumber}
-                  </td>
+                  <td className="px-3 py-2 text-text-primary">{row.rowNumber}</td>
                   <td className="px-3 py-2 text-text-primary">{row.date}</td>
                   <td className="px-3 py-2">
-                    <span className="inline-flex items-center rounded-full bg-primary-100 px-2 py-1 text-xs font-medium text-primary-700 dark:bg-primary-900/30 dark:text-primary-300">
+                    <span className="dark:bg-primary-900/30 inline-flex items-center rounded-full bg-primary-100 px-2 py-1 text-xs font-medium text-primary-700 dark:text-primary-300">
                       {row.modality}
                     </span>
                   </td>
@@ -201,8 +194,8 @@ export const ImportPreviewTable: React.FC<Props> = ({
                     <span
                       className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-medium ${
                         row.isValid
-                          ? 'bg-success-50 text-success-600 dark:bg-success-900/20 dark:text-success-400'
-                          : 'bg-error-50 text-error-600 dark:bg-error-900/20 dark:text-error-400'
+                          ? 'dark:bg-success-900/20 bg-success-50 text-success-600 dark:text-success-400'
+                          : 'dark:bg-error-900/20 bg-error-50 text-error-600 dark:text-error-400'
                       }`}
                     >
                       {row.isValid ? (
@@ -245,13 +238,8 @@ export const ImportPreviewTable: React.FC<Props> = ({
                         </p>
                         <ul className="space-y-1">
                           {row.errors.map((error, idx) => (
-                            <li
-                              key={idx}
-                              className="text-sm text-text-secondary"
-                            >
-                              <span className="font-mono text-error-500">
-                                {error.field}:{' '}
-                              </span>
+                            <li key={idx} className="text-sm text-text-secondary">
+                              <span className="font-mono text-error-500">{error.field}: </span>
                               {error.message}
                               {error.rawValue !== undefined && (
                                 <span className="ml-2 font-mono text-xs text-text-muted">

@@ -169,11 +169,12 @@ const MODALITY_LABELS: Record<Modality, string> = {
   SIEMPRE_SALE: 'Siempre Sale',
 };
 
-const MODALITY_COLORS: Record<Modality, 'primary' | 'secondary' | 'success' | 'warning'> = {
+// Updated modality colors per new design
+const MODALITY_COLORS: Record<Modality, 'primary' | 'secondary' | 'violet' | 'orange'> = {
   TRADICIONAL: 'primary',
   LA_SEGUNDA: 'secondary',
-  REVANCHA: 'success',
-  SIEMPRE_SALE: 'warning',
+  REVANCHA: 'violet',
+  SIEMPRE_SALE: 'orange',
 };
 
 const pageTitle = `Sorteo Nº ${draw.officialNumber} - ${formatShortDate(draw.drawDate)}`;
@@ -226,29 +227,29 @@ const canonicalUrl = `/sorteos/${draw.officialNumber}`;
         <h2 id="modalities-heading" class="sr-only">Modalidades del sorteo</h2>
         <div class="flex flex-col gap-6">
           {
-            draw.results.map((result) => (
-              <article key={result.modality} class="card-elevated p-6 text-center">
-                <header class="mb-4">
-                  <span class="bg-{MODALITY_COLORS[result.modality] ?? 'primary'}-100 text-{MODALITY_COLORS[result.modality] ?? 'primary'}-700 dark:bg-{MODALITY_COLORS[result.modality] ?? 'primary'}-900/20 dark:text-{MODALITY_COLORS[result.modality] ?? 'primary'}-300 rounded-full px-4 py-2 text-3xl font-semibold uppercase tracking-wide">
-                    {MODALITY_LABELS[result.modality] ?? result.modality}
-                  </span>
-                </header>
-                <div
-                  class="flex flex-wrap justify-center gap-3"
-                  role="img"
-                  aria-label={`${MODALITY_LABELS[result.modality] ?? result.modality}: ${result.numbers.map((n) => n.toString().padStart(2, '0')).join(', ')}`}
-                >
-                  {result.numbers.map((num, idx) => (
-                    <NumberBall
-                      key={idx}
-                      number={num}
-                      size="3xl"
-                      variant={MODALITY_COLORS[result.modality] ?? 'primary'}
-                    />
-                  ))}
-                </div>
-              </article>
-            ))
+            draw.results.map((result) => {
+              const modalityColor = MODALITY_COLORS[result.modality] ?? 'primary';
+              return (
+                <article key={result.modality} class="card-elevated p-6 text-center">
+                  <header class="mb-4">
+                    <span
+                      class={`bg-${modalityColor}-100 text-${modalityColor}-700 dark:bg-${modalityColor}-900/20 dark:text-${modalityColor}-300 rounded-full px-4 py-2 text-3xl font-semibold uppercase tracking-wide`}
+                    >
+                      {MODALITY_LABELS[result.modality] ?? result.modality}
+                    </span>
+                  </header>
+                  <div
+                    class="flex flex-wrap justify-center gap-3"
+                    role="img"
+                    aria-label={`${MODALITY_LABELS[result.modality] ?? result.modality}: ${result.numbers.map((n) => n.toString().padStart(2, '0')).join(', ')}`}
+                  >
+                    {result.numbers.map((num, idx) => (
+                      <NumberBall key={idx} number={num} size="3xl" variant={modalityColor} />
+                    ))}
+                  </div>
+                </article>
+              );
+            })
           }
         </div>
       </section>

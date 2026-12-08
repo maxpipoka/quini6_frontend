@@ -270,12 +270,8 @@ export const HealthDashboard: React.FC<HealthDashboardProps> = ({
             <Activity className="size-5" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-xl font-semibold text-text-primary">
-              Salud del sistema
-            </h2>
-            <p className="text-sm text-text-secondary">
-              Monitoreo de API y base de datos
-            </p>
+            <h2 className="text-xl font-semibold text-text-primary">Salud del sistema</h2>
+            <p className="text-sm text-text-secondary">Monitoreo de API y base de datos</p>
           </div>
         </div>
         <div className="flex items-center gap-3">
@@ -337,12 +333,8 @@ export const HealthDashboard: React.FC<HealthDashboardProps> = ({
                 <Server className="size-5" aria-hidden="true" />
               </div>
               <div>
-                <h3 className="font-semibold text-text-primary">
-                  API Backend
-                </h3>
-                <p className="text-sm text-text-secondary">
-                  Estado del servicio principal
-                </p>
+                <h3 className="font-semibold text-text-primary">API Backend</h3>
+                <p className="text-sm text-text-secondary">Estado del servicio principal</p>
               </div>
             </div>
             <div className="text-right">
@@ -379,9 +371,7 @@ export const HealthDashboard: React.FC<HealthDashboardProps> = ({
               </div>
               <div>
                 <span className="text-text-secondary">Versión</span>
-                <p className="mt-1 font-mono text-text-primary">
-                  {apiHealth.version}
-                </p>
+                <p className="mt-1 font-mono text-text-primary">{apiHealth.version}</p>
               </div>
             </div>
           )}
@@ -404,12 +394,8 @@ export const HealthDashboard: React.FC<HealthDashboardProps> = ({
                 <Database className="size-5" aria-hidden="true" />
               </div>
               <div>
-                <h3 className="font-semibold text-text-primary">
-                  Base de Datos
-                </h3>
-                <p className="text-sm text-text-secondary">
-                  Conexión y latencia
-                </p>
+                <h3 className="font-semibold text-text-primary">Base de Datos</h3>
+                <p className="text-sm text-text-secondary">Conexión y latencia</p>
               </div>
             </div>
             <div className="text-right">
@@ -446,9 +432,7 @@ export const HealthDashboard: React.FC<HealthDashboardProps> = ({
               </div>
               <div>
                 <span className="text-text-secondary">Latencia</span>
-                <p className="mt-1 font-mono text-text-primary">
-                  {dbHealth.latency.toFixed(1)}ms
-                </p>
+                <p className="mt-1 font-mono text-text-primary">{dbHealth.latency.toFixed(1)}ms</p>
               </div>
             </div>
           )}
@@ -462,13 +446,9 @@ export const HealthDashboard: React.FC<HealthDashboardProps> = ({
           className="flex w-full items-center justify-between bg-surface px-5 py-3 transition-colors hover:bg-surface-elevated"
           data-testid="history-toggle"
         >
-          <span className="font-medium text-text-primary">
-            Historial de comprobaciones
-          </span>
+          <span className="font-medium text-text-primary">Historial de comprobaciones</span>
           <span className="flex items-center gap-2">
-            <span className="text-sm text-text-secondary">
-              {history.length} registros
-            </span>
+            <span className="text-sm text-text-secondary">{history.length} registros</span>
             {showHistory ? (
               <ChevronUp className="size-5" aria-hidden="true" />
             ) : (
@@ -499,10 +479,7 @@ export const HealthDashboard: React.FC<HealthDashboardProps> = ({
               <tbody className="divide-y divide-border">
                 {history.length === 0 ? (
                   <tr>
-                    <td
-                      colSpan={4}
-                      className="px-4 py-8 text-center text-text-secondary"
-                    >
+                    <td colSpan={4} className="px-4 py-8 text-center text-text-secondary">
                       No hay historial disponible
                     </td>
                   </tr>

@@ -27,7 +27,7 @@ const drawId = Astro.params.id;
             method: 'PATCH',
             headers: {
               'Content-Type': 'application/json',
-              ...(accessToken ? { 'Authorization': `Bearer ${accessToken}` } : {}),
+              ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
             },
             body: JSON.stringify(data),
           });
@@ -58,5 +58,4 @@ const drawId = Astro.params.id;
       />
     </div>
   </div>
-</AdminLayout>
 </AdminLayout>

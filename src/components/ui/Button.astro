@@ -4,7 +4,7 @@
  * Uses design tokens from global.css (CSS custom properties)
  */
 
-type ButtonVariant = 'primary' | 'secondary' | 'ghost';
+type ButtonVariant = 'primary' | 'secondary' | 'accent' | 'ghost';
 type ButtonSize = 'sm' | 'md' | 'lg';
 
 interface Props {
@@ -36,12 +36,10 @@ const isLink = !!href;
 
 // Variant classes
 const variantClasses = {
-  primary:
-    'bg-primary-600 text-white hover:bg-primary-700 focus:ring-primary-200 dark:focus:ring-primary-800',
-  secondary:
-    'bg-secondary-600 text-white hover:bg-secondary-700 focus:ring-secondary-200 dark:focus:ring-secondary-800',
-  ghost:
-    'bg-transparent text-primary-600 hover:bg-primary-50 dark:text-primary-400 dark:hover:bg-primary-900/20 focus:ring-primary-200 dark:focus:ring-primary-800',
+  primary: 'bg-primary-600 text-white hover:bg-primary-500 hover:text-white focus:ring-primary-200',
+  secondary: 'bg-secondary-500 text-white hover:bg-secondary-600 hover:text-white focus:ring-secondary-200',
+  accent: 'bg-accent-500 text-neutral-900 hover:bg-accent-600 hover:text-neutral-900 focus:ring-accent-200',
+  ghost: 'bg-transparent text-white/80 hover:bg-white/10 hover:text-white focus:ring-white/20',
 };
 
 // Size classes
