@@ -15,10 +15,10 @@ import { Header, Footer, Container } from '../components/layout';
   <Header currentPath="/privacidad" />
 
   <main id="main-content" role="main">
-    <section class="bg-surface py-12 md:py-16" aria-labelledby="privacy-heading">
+    <section class="bg-background py-12 md:py-16" aria-labelledby="privacy-heading">
       <Container maxWidth="prose">
         <header class="mb-12 text-center">
-          <p class="mb-3 text-sm font-semibold uppercase tracking-widest text-primary-600 dark:text-primary-400">
+          <p class="mb-3 text-sm font-semibold uppercase tracking-widest text-primary-600">
             Privacidad
           </p>
           <h1
@@ -43,10 +43,8 @@ import { Header, Footer, Container } from '../components/layout';
           <!-- 1. Resumen ejecutivo -->
           <section class="policy-section">
             <h2 class="policy-title">1. Resumen ejecutivo</h2>
-            <div
-              class="mb-4 rounded-lg border-l-4 border-success-500 bg-success-50 p-4 dark:bg-success-700/20"
-            >
-              <p class="font-medium text-success-700 dark:text-success-400">
+            <div class="mb-4 rounded-lg border-l-4 border-success-500 bg-success-50 p-4">
+              <p class="font-medium text-success-700">
                 No vendemos tus datos. No construimos perfiles publicitarios. No compartimos
                 información con terceros para marketing.
               </p>
@@ -65,8 +63,7 @@ import { Header, Footer, Container } from '../components/layout';
                 <strong>Responsable:</strong> Info Quini 6<br />
                 <strong>Email de contacto:</strong>
                 <a href="mailto:privacidad@infoquini6.com">privacidad@infoquini6.com</a><br />
-                <strong>Fuente de datos:</strong> Lotería de Santa Fe (resultados oficiales
-                públicos)
+                <strong>Fuente de datos:</strong> Lotería de Santa Fe (resultados oficiales públicos)
               </p>
             </div>
           </section>
@@ -171,18 +168,22 @@ import { Header, Footer, Container } from '../components/layout';
           <section class="policy-section">
             <h2 class="policy-title">6. Conservación de datos</h2>
             <ul class="policy-list">
-              <li><strong>Analítica:</strong> datos agregados, sin plazo de eliminación individual</li>
-              <li><strong>Logs del servidor:</strong> eliminados o anonimizados en plazo razonable</li>
-              <li><strong>localStorage:</strong> solo en tu dispositivo, borrás con tu navegador</li>
+              <li>
+                <strong>Analítica:</strong> datos agregados, sin plazo de eliminación individual
+              </li>
+              <li>
+                <strong>Logs del servidor:</strong> eliminados o anonimizados en plazo razonable
+              </li>
+              <li>
+                <strong>localStorage:</strong> solo en tu dispositivo, borrás con tu navegador
+              </li>
             </ul>
           </section>
 
           <!-- 7. Derechos -->
           <section class="policy-section">
             <h2 class="policy-title">7. Tus derechos</h2>
-            <p class="policy-text">
-              Bajo GDPR (UE) y Ley 25.326 (Argentina), tenés derecho a:
-            </p>
+            <p class="policy-text">Bajo GDPR (UE) y Ley 25.326 (Argentina), tenés derecho a:</p>
             <ul class="policy-list policy-list-rights">
               <li><strong>Acceder</strong> a qué datos tuyos tratamos</li>
               <li><strong>Rectificar</strong> datos inexactos</li>
@@ -205,9 +206,9 @@ import { Header, Footer, Container } from '../components/layout';
           <section class="policy-section">
             <h2 class="policy-title">8. Seguridad</h2>
             <p class="policy-text">
-              Aplicamos medidas técnicas y organizativas razonables: HTTPS, protección CSRF,
-              acceso restringido al panel de administración y revisión de dependencias. Ningún
-              sistema es 100% seguro, pero trabajamos para minimizar riesgos.
+              Aplicamos medidas técnicas y organizativas razonables: HTTPS, protección CSRF, acceso
+              restringido al panel de administración y revisión de dependencias. Ningún sistema es
+              100% seguro, pero trabajamos para minimizar riesgos.
             </p>
           </section>
 
@@ -215,8 +216,8 @@ import { Header, Footer, Container } from '../components/layout';
           <section class="policy-section">
             <h2 class="policy-title">9. Menores de edad</h2>
             <p class="policy-text">
-              El sitio es de consulta pública y no recopila datos personales. No obstante, no
-              está dirigido a menores de 13 años.
+              El sitio es de consulta pública y no recopila datos personales. No obstante, no está
+              dirigido a menores de 13 años.
             </p>
           </section>
 

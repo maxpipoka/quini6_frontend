@@ -48,18 +48,34 @@ const totalPages = drawsResponse?.totalPages ?? 1;
 const totalDraws = drawsResponse?.total ?? 0;
 
 function renderModalityBadges(results: DrawSummary['results']) {
-  return results.map((r) => {
-    const label = MODALITY_LABELS[toCanonicalModality(r.modality)] ?? r.modality;
-    const numbers = r.numbers.map((n) => formatDrawNumber(n)).join(' ');
-    return `<span class="inline-flex items-center gap-1 px-2 py-1 rounded bg-primary-500/10 text-primary-500 text-xs font-mono">${label}: ${numbers}</span>`;
-  }).join(' ');
+  return results
+    .map((r) => {
+      const label = MODALITY_LABELS[toCanonicalModality(r.modality)] ?? r.modality;
+      const numbers = r.numbers.map((n) => formatDrawNumber(n)).join(' ');
+      return `<span class="inline-flex items-center gap-1 px-2 py-1 rounded bg-primary-500/10 text-primary-500 text-xs font-mono">${label}: ${numbers}</span>`;
+    })
+    .join(' ');
 }
 
 const columns = [
   { key: 'officialNumber', header: 'Nº Oficial', align: 'center' as const },
-  { key: 'drawDate', header: 'Fecha', align: 'center' as const, render: (row: DrawSummary) => new Date(row.drawDate).toLocaleDateString('es-AR') },
-  { key: 'results', header: 'Resultados', render: (row: DrawSummary) => ({ html: renderModalityBadges(row.results) }) },
-  { key: 'actions', header: 'Acciones', align: 'center' as const, render: (row: DrawSummary) => ({ html: `
+  {
+    key: 'drawDate',
+    header: 'Fecha',
+    align: 'center' as const,
+    render: (row: DrawSummary) => new Date(row.drawDate).toLocaleDateString('es-AR'),
+  },
+  {
+    key: 'results',
+    header: 'Resultados',
+    render: (row: DrawSummary) => ({ html: renderModalityBadges(row.results) }),
+  },
+  {
+    key: 'actions',
+    header: 'Acciones',
+    align: 'center' as const,
+    render: (row: DrawSummary) => ({
+      html: `
     <div class="flex items-center gap-2 justify-center">
       <button
         data-action="edit"
@@ -80,7 +96,9 @@ const columns = [
         Eliminar
       </button>
     </div>
-  ` }) },
+  `,
+    }),
+  },
 ];
 
 const buildPageHref = (targetPage: number): string => {
@@ -141,26 +159,28 @@ const buildPageHref = (targetPage: number): string => {
           columns={columns}
           data={drawsResponse?.data ?? []}
           rowKey="id"
-          emptyState={drawsError ? "Error al cargar sorteos" : "No hay sorteos registrados"}
+          emptyState={drawsError ? 'Error al cargar sorteos' : 'No hay sorteos registrados'}
           loadingState={!drawsResponse && !drawsError}
           loadingText="Cargando sorteos..."
           aria-label="Tabla de sorteos"
         />
       </div>
 
-      {drawsResponse && totalPages > 1 && (
-        <div class="border-t border-border px-4 py-3">
-          <Pagination
-            page={page}
-            totalPages={totalPages}
-            showFirstLast
-            showPrevNext
-            maxPageButtons={5}
-            buildHref={buildPageHref}
-            aria-label="Paginación de sorteos"
-          />
-        </div>
-      )}
+      {
+        drawsResponse && totalPages > 1 && (
+          <div class="border-t border-border px-4 py-3">
+            <Pagination
+              page={page}
+              totalPages={totalPages}
+              showFirstLast
+              showPrevNext
+              maxPageButtons={5}
+              buildHref={buildPageHref}
+              aria-label="Paginación de sorteos"
+            />
+          </div>
+        )
+      }
     </div>
 
     <!-- Create Modal -->
@@ -216,8 +236,12 @@ const buildPageHref = (targetPage: number): string => {
     }
 
     function closeModals() {
-      window.dispatchEvent(new CustomEvent('modal-close-request', { detail: { id: 'create-modal' } }));
-      window.dispatchEvent(new CustomEvent('modal-close-request', { detail: { id: 'edit-modal' } }));
+      window.dispatchEvent(
+        new CustomEvent('modal-close-request', { detail: { id: 'create-modal' } })
+      );
+      window.dispatchEvent(
+        new CustomEvent('modal-close-request', { detail: { id: 'edit-modal' } })
+      );
       currentDrawId = null;
     }
 
@@ -243,7 +267,7 @@ const buildPageHref = (targetPage: number): string => {
       const response = await fetch(`/api/admin/draws/${id}`, {
         method: 'DELETE',
         headers: {
-          'Authorization': accessToken ? `Bearer ${accessToken}` : '',
+          Authorization: accessToken ? `Bearer ${accessToken}` : '',
         },
       });
 
@@ -280,7 +304,10 @@ const buildPageHref = (targetPage: number): string => {
 
         if (deleteBtn) {
           const id = deleteBtn.dataset.id;
-          if (id && confirm('¿Está seguro de eliminar este sorteo? Esta acción no se puede deshacer.')) {
+          if (
+            id &&
+            confirm('¿Está seguro de eliminar este sorteo? Esta acción no se puede deshacer.')
+          ) {
             try {
               await deleteDraw(id);
               showToast('Sorteo eliminado correctamente', 'success');
@@ -293,46 +320,61 @@ const buildPageHref = (targetPage: number): string => {
       });
 
       // Handle filter changes
-      window.addEventListener('filters-changed', async (e: CustomEvent<{ startDate: string; endDate: string; modality: string }>) => {
-        const { startDate, endDate, modality } = e.detail;
-        const url = new URL(window.location.href);
-        if (startDate) url.searchParams.set('startDate', startDate); else url.searchParams.delete('startDate');
-        if (endDate) url.searchParams.set('endDate', endDate); else url.searchParams.delete('endDate');
-        if (modality) url.searchParams.set('modality', modality); else url.searchParams.delete('modality');
-        url.searchParams.set('page', '1');
-        window.location.href = url.toString();
-      });
+      window.addEventListener(
+        'filters-changed',
+        async (e: CustomEvent<{ startDate: string; endDate: string; modality: string }>) => {
+          const { startDate, endDate, modality } = e.detail;
+          const url = new URL(window.location.href);
+          if (startDate) url.searchParams.set('startDate', startDate);
+          else url.searchParams.delete('startDate');
+          if (endDate) url.searchParams.set('endDate', endDate);
+          else url.searchParams.delete('endDate');
+          if (modality) url.searchParams.set('modality', modality);
+          else url.searchParams.delete('modality');
+          url.searchParams.set('page', '1');
+          window.location.href = url.toString();
+        }
+      );
 
       // Handle form submissions from DrawFormWizard
-      window.addEventListener('draw-form-submit', async (e: CustomEvent<{ data: unknown; isEditing: boolean }>) => {
-        const { data, isEditing } = e.detail;
-        try {
-          const accessToken = sessionStorage.getItem('quini6_access_token');
-          const url = isEditing && currentDrawId ? `/api/admin/draws/${currentDrawId}` : '/api/admin/draws';
-          const method = isEditing ? 'PATCH' : 'POST';
+      window.addEventListener(
+        'draw-form-submit',
+        async (e: CustomEvent<{ data: unknown; isEditing: boolean }>) => {
+          const { data, isEditing } = e.detail;
+          try {
+            const accessToken = sessionStorage.getItem('quini6_access_token');
+            const url =
+              isEditing && currentDrawId ? `/api/admin/draws/${currentDrawId}` : '/api/admin/draws';
+            const method = isEditing ? 'PATCH' : 'POST';
 
-          const response = await fetch(url, {
-            method,
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': accessToken ? `Bearer ${accessToken}` : '',
-            },
-            body: JSON.stringify(data),
-          });
+            const response = await fetch(url, {
+              method,
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: accessToken ? `Bearer ${accessToken}` : '',
+              },
+              body: JSON.stringify(data),
+            });
 
-          if (!response.ok) {
-            const errorData = await response.json().catch(() => ({}));
-            const message = (errorData as { message?: string }).message ?? (isEditing ? 'Error al actualizar sorteo' : 'Error al guardar sorteo');
-            throw new Error(message);
+            if (!response.ok) {
+              const errorData = await response.json().catch(() => ({}));
+              const message =
+                (errorData as { message?: string }).message ??
+                (isEditing ? 'Error al actualizar sorteo' : 'Error al guardar sorteo');
+              throw new Error(message);
+            }
+
+            showToast(
+              isEditing ? 'Sorteo actualizado correctamente' : 'Sorteo creado correctamente',
+              'success'
+            );
+            closeModals();
+            window.location.reload();
+          } catch (error) {
+            showToast(error instanceof Error ? error.message : 'Error al guardar', 'error');
           }
-
-          showToast(isEditing ? 'Sorteo actualizado correctamente' : 'Sorteo creado correctamente', 'success');
-          closeModals();
-          window.location.reload();
-        } catch (error) {
-          showToast(error instanceof Error ? error.message : 'Error al guardar', 'error');
         }
-      });
+      );
 
       // Handle cross-tab refresh from import wizard
       window.addEventListener('draws:refresh', () => {
@@ -353,9 +395,17 @@ const buildPageHref = (targetPage: number): string => {
       border-left: 4px solid var(--color-error-500);
     }
     @keyframes slide-in {
-      from { opacity: 0; transform: translateX(100%); }
-      to { opacity: 1; transform: translateX(0); }
+      from {
+        opacity: 0;
+        transform: translateX(100%);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
     }
-    .animate-slide-in { animation: slide-in 0.3s ease-out; }
+    .animate-slide-in {
+      animation: slide-in 0.3s ease-out;
+    }
   </style>
 </AdminLayout>

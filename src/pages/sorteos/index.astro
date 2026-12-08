@@ -117,11 +117,12 @@ const MODALITY_LABELS: Record<string, string> = {
   SIEMPRE_SALE: 'S.S.',
 };
 
-const MODALITY_COLORS: Record<string, 'primary' | 'secondary' | 'success' | 'warning'> = {
+// Updated modality colors per new design
+const MODALITY_COLORS: Record<string, 'primary' | 'secondary' | 'violet' | 'orange'> = {
   TRADICIONAL: 'primary',
   LA_SEGUNDA: 'secondary',
-  REVANCHA: 'success',
-  SIEMPRE_SALE: 'warning',
+  REVANCHA: 'violet',
+  SIEMPRE_SALE: 'orange',
 };
 
 const totalPages = drawsResponse?.totalPages ?? 1;
@@ -206,8 +207,8 @@ function getModalityColorClass(modality: string) {
   const colors: Record<string, string> = {
     primary: 'bg-primary-500 text-white border-primary-500',
     secondary: 'bg-secondary-500 text-white border-secondary-500',
-    success: 'bg-success-500 text-white border-success-500',
-    warning: 'bg-warning-500 text-neutral-900 border-warning-500 dark:text-neutral-900',
+    violet: 'bg-violet-500 text-white border-violet-500',
+    orange: 'bg-orange-500 text-white border-orange-500',
   };
   return colors[color];
 }

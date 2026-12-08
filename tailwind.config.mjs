@@ -17,6 +17,11 @@ export default {
           800: 'var(--color-primary-800)',
           900: 'var(--color-primary-900)',
         },
+        // Primary Dark - for headers, footers, hero
+        'primary-dark': {
+          DEFAULT: 'var(--color-primary-dark)',
+          hover: 'var(--color-primary-dark-hover)',
+        },
         // Secondary palette
         secondary: {
           50: 'var(--color-secondary-50)',
@@ -55,6 +60,32 @@ export default {
           700: 'var(--color-neutral-700)',
           800: 'var(--color-neutral-800)',
           900: 'var(--color-neutral-900)',
+        },
+        // Violet palette - "Revancha"
+        violet: {
+          50: 'var(--color-violet-50)',
+          100: 'var(--color-violet-100)',
+          200: 'var(--color-violet-200)',
+          300: 'var(--color-violet-300)',
+          400: 'var(--color-violet-400)',
+          500: 'var(--color-violet-500)',
+          600: 'var(--color-violet-600)',
+          700: 'var(--color-violet-700)',
+          800: 'var(--color-violet-800)',
+          900: 'var(--color-violet-900)',
+        },
+        // Orange palette - "Siempre Sale"
+        orange: {
+          50: 'var(--color-orange-50)',
+          100: 'var(--color-orange-100)',
+          200: 'var(--color-orange-200)',
+          300: 'var(--color-orange-300)',
+          400: 'var(--color-orange-400)',
+          500: 'var(--color-orange-500)',
+          600: 'var(--color-orange-600)',
+          700: 'var(--color-orange-700)',
+          800: 'var(--color-orange-800)',
+          900: 'var(--color-orange-900)',
         },
         // Semantic colors
         success: {

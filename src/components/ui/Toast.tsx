@@ -5,8 +5,8 @@ type ToastType = 'success' | 'error' | 'warning' | 'info';
 // Default durations by type: errors/warnings persist, success/info auto-dismiss
 const DEFAULT_DURATIONS: Record<ToastType, number> = {
   success: 5000,
-  error: 0,      // Persistent - user must dismiss
-  warning: 0,    // Persistent - user must dismiss
+  error: 0, // Persistent - user must dismiss
+  warning: 0, // Persistent - user must dismiss
   info: 8000,
 };
 

@@ -48,9 +48,7 @@ export const PolicySelect: React.FC<Props> = ({
 
   return (
     <fieldset className="space-y-3" aria-describedby={ariaDescribedBy}>
-      <legend className="text-sm font-medium text-text-primary">
-        Política de conflicto
-      </legend>
+      <legend className="text-sm font-medium text-text-primary">Política de conflicto</legend>
       <div
         className="space-y-2"
         role="radiogroup"
@@ -81,10 +79,7 @@ export const PolicySelect: React.FC<Props> = ({
             />
             <div className="min-w-0 flex-1">
               <p className="font-medium text-text-primary">{option.label}</p>
-              <p
-                id={`${option.value}-description`}
-                className="mt-0.5 text-sm text-text-secondary"
-              >
+              <p id={`${option.value}-description`} className="mt-0.5 text-sm text-text-secondary">
                 {option.description}
               </p>
             </div>

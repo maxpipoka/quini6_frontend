@@ -31,7 +31,9 @@ const TestComponent = () => {
       >
         Change Password
       </button>
-      <span data-testid="access-token">{sessionStorage.getItem('quini6_access_token') ?? 'none'}</span>
+      <span data-testid="access-token">
+        {sessionStorage.getItem('quini6_access_token') ?? 'none'}
+      </span>
     </div>
   );
 };

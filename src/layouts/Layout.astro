@@ -34,7 +34,7 @@ const pageTitle = title.includes('Quini 6') ? title : `${title} | Info Quini 6`;
 ---
 
 <!doctype html>
-<html lang="es-AR" data-theme="light">
+<html lang="es-AR">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -73,8 +73,7 @@ const pageTitle = title.includes('Quini 6') ? title : `${title} | Info Quini 6`;
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="theme-color" content="#3b82f6" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#1e3a5f" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#1E40AF" />
 
     <!-- Fonts: Inter (self-hosted for performance) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -93,20 +92,6 @@ const pageTitle = title.includes('Quini 6') ? title : `${title} | Info Quini 6`;
 
     <!-- Lucide Icons (inline SVG via CDN for now, can be bundled later) -->
     <script src="https://unpkg.com/lucide@latest" defer data-lucide="auto"></script>
-
-    <!-- Theme initialization script (prevents flash) -->
-    <script is:inline>
-      (function () {
-        try {
-          var theme = localStorage.getItem('theme');
-          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          var isDark = theme === 'dark' || (!theme && prefersDark);
-          document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-        } catch (e) {
-          // Ignore localStorage errors (e.g., private browsing)
-        }
-      })();
-    </script>
 
     <!-- JSON-LD Structured Data for Organization -->
     <script
@@ -145,7 +130,7 @@ const pageTitle = title.includes('Quini 6') ? title : `${title} | Info Quini 6`;
     <!-- Slot for page-specific head scripts (e.g., Plausible analytics) -->
     <slot name="head-scripts" />
   </head>
-  <body class="flex min-h-screen flex-col">
+  <body class="flex min-h-screen flex-col bg-background">
     <!-- Skip Link for Accessibility -->
     <a href="#main-content" class="skip-link"> Saltar al contenido principal </a>
 

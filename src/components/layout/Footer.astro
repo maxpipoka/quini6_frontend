@@ -14,18 +14,18 @@ const { adminHref = '/admin', showAdmin = false } = Astro.props;
 const currentYear = new Date().getFullYear();
 ---
 
-<footer class="border-t border-border bg-surface" role="contentinfo">
+<footer class="border-primary-dark/20 border-t bg-primary-dark text-white" role="contentinfo">
   <div class="container-page py-12 md:py-16">
     <div class="grid grid-cols-1 gap-8 md:grid-cols-4">
       <!-- Brand -->
       <div class="md:col-span-2 lg:col-span-2">
         <a
           href="/"
-          class="mb-4 flex items-center gap-2 text-xl font-bold text-text-primary"
+          class="mb-4 flex items-center gap-2 text-xl font-bold text-white"
           aria-label="Info Quini 6 - Inicio"
         >
           <svg
-            class="size-8 text-primary-600"
+            class="size-8 text-accent-400"
             fill="currentColor"
             viewBox="0 0 24 24"
             aria-hidden="true"
@@ -36,7 +36,7 @@ const currentYear = new Date().getFullYear();
           </svg>
           <span>Info Quini 6</span>
         </a>
-        <p class="max-w-xs text-text-secondary">
+        <p class="max-w-xs text-white/70">
           Estadísticas históricas oficiales del Quini 6. Consulte sorteos pasados, busque
           combinaciones y analice frecuencias de números.
         </p>
@@ -44,18 +44,21 @@ const currentYear = new Date().getFullYear();
 
       <!-- Navigation Links -->
       <div>
-        <h2 class="mb-4 font-semibold text-text-primary">Navegación</h2>
+        <h2 class="mb-4 font-semibold text-white">Navegación</h2>
         <nav aria-label="Enlaces de navegación del pie de página">
           <ul class="space-y-2">
             <li>
-              <a href="/" class="text-text-secondary transition-colors hover:text-text-primary">
+              <a
+                href="/"
+                class="text-white/70 transition-colors hover:text-accent-300 hover:text-white"
+              >
                 Inicio
               </a>
             </li>
             <li>
               <a
                 href="/sorteos"
-                class="text-text-secondary transition-colors hover:text-text-primary"
+                class="text-white/70 transition-colors hover:text-accent-300 hover:text-white"
               >
                 Historial de sorteos
               </a>
@@ -63,7 +66,7 @@ const currentYear = new Date().getFullYear();
             <li>
               <a
                 href="/buscar"
-                class="text-text-secondary transition-colors hover:text-text-primary"
+                class="text-white/70 transition-colors hover:text-accent-300 hover:text-white"
               >
                 Buscar combinación
               </a>
@@ -74,13 +77,13 @@ const currentYear = new Date().getFullYear();
 
       <!-- Legal Links -->
       <div>
-        <h2 class="mb-4 font-semibold text-text-primary">Legal</h2>
+        <h2 class="mb-4 font-semibold text-white">Legal</h2>
         <nav aria-label="Enlaces legales">
           <ul class="space-y-2">
             <li>
               <a
                 href="/privacidad"
-                class="text-text-secondary transition-colors hover:text-text-primary"
+                class="text-white/70 transition-colors hover:text-accent-300 hover:text-white"
               >
                 Política de Privacidad
               </a>
@@ -88,7 +91,7 @@ const currentYear = new Date().getFullYear();
             <li>
               <a
                 href="/terminos"
-                class="text-text-secondary transition-colors hover:text-text-primary"
+                class="text-white/70 transition-colors hover:text-accent-300 hover:text-white"
               >
                 Términos de Uso
               </a>
@@ -96,7 +99,7 @@ const currentYear = new Date().getFullYear();
             <li>
               <a
                 href="/cookies"
-                class="text-text-secondary transition-colors hover:text-text-primary"
+                class="text-white/70 transition-colors hover:text-accent-300 hover:text-white"
               >
                 Política de Cookies
               </a>
@@ -108,9 +111,9 @@ const currentYear = new Date().getFullYear();
 
     <!-- Bottom Bar -->
     <div
-      class="mt-12 flex flex-col items-center justify-between gap-4 border-t border-border pt-8 md:flex-row"
+      class="border-primary-dark/20 mt-12 flex flex-col items-center justify-between gap-4 border-t pt-8 md:flex-row"
     >
-      <p class="text-center text-sm text-text-secondary md:text-left">
+      <p class="text-center text-sm text-white/60 md:text-left">
         © {currentYear} Info Quini 6. Datos oficiales de la Lotería de Santa Fe.
       </p>
       <div class="flex items-center gap-6">
@@ -118,7 +121,7 @@ const currentYear = new Date().getFullYear();
           showAdmin && (
             <a
               href={adminHref}
-              class="text-xs text-text-muted transition-colors hover:text-text-primary"
+              class="text-xs text-white/60 transition-colors hover:text-accent-300 hover:text-white"
               aria-label="Acceso administrador"
             >
               Admin
@@ -129,7 +132,7 @@ const currentYear = new Date().getFullYear();
           href="https://twitter.com/quini6stats"
           target="_blank"
           rel="noopener noreferrer"
-          class="text-text-muted transition-colors hover:text-text-primary"
+          class="text-white/60 transition-colors hover:text-accent-300 hover:text-white"
           aria-label="Twitter"
         >
           <svg class="size-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -142,7 +145,7 @@ const currentYear = new Date().getFullYear();
           href="https://github.com/quini6/stats"
           target="_blank"
           rel="noopener noreferrer"
-          class="text-text-muted transition-colors hover:text-text-primary"
+          class="text-white/60 transition-colors hover:text-accent-300 hover:text-white"
           aria-label="GitHub"
         >
           <svg class="size-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">

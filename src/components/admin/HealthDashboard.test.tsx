@@ -333,7 +333,7 @@ describe('HealthDashboard', () => {
       });
     });
 
-it('saves new entry to history after refresh', async () => {
+    it('saves new entry to history after refresh', async () => {
       const updatedHealthCheck: HealthCheck = {
         ...mockHealthCheck,
         version: '2.0.0',

@@ -6,7 +6,8 @@ import { formatDrawNumber } from '../../lib/schemas';
 // ============================================================================
 
 export type NumberBallSize = 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl';
-export type NumberBallVariant = 'primary' | 'secondary' | 'success' | 'warning';
+export type NumberBallVariant =
+  'primary' | 'secondary' | 'success' | 'warning' | 'violet' | 'orange';
 
 export interface NumberBallProps {
   number: number;
@@ -32,8 +33,9 @@ const variantClasses: Record<NumberBallVariant, string> = {
   primary: 'bg-primary-500 text-white border-primary-500',
   secondary: 'bg-secondary-500 text-white border-secondary-500',
   success: 'bg-success-500 text-white border-success-500',
-  warning:
-    'bg-warning-500 text-neutral-900 border-warning-500 dark:bg-warning-500 dark:text-neutral-900',
+  warning: 'bg-warning-500 text-neutral-900 border-warning-500',
+  violet: 'bg-violet-500 text-white border-violet-500',
+  orange: 'bg-orange-500 text-white border-orange-500',
 };
 
 // ============================================================================

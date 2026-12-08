@@ -147,14 +147,16 @@ test.describe('Analytics Events E2E', () => {
       await adminPage.waitForTimeout(2000);
 
       // Print all console messages for debugging
-      consoleMessages.forEach(m => console.log(`ALL CONSOLE: ${m}`));
+      consoleMessages.forEach((m) => console.log(`ALL CONSOLE: ${m}`));
 
       // Check current URL to see if redirect happened
       const currentUrl = adminPage.url();
       console.log(`CURRENT URL: ${currentUrl}`);
 
       // Find the trackEvent call in console logs
-      const loginEventLog = consoleMessages.find(m => m.includes('[Login] trackEvent called: admin_login'));
+      const loginEventLog = consoleMessages.find((m) =>
+        m.includes('[Login] trackEvent called: admin_login')
+      );
       expect(loginEventLog).toBeDefined();
 
       await context.close();
@@ -191,7 +193,9 @@ test.describe('Analytics Events E2E', () => {
       await adminPage.waitForTimeout(1000);
 
       // Find the trackEvent call in console logs
-      const loginFailedEventLog = consoleMessages.find(m => m.includes('[Login] trackEvent called: admin_login_failed'));
+      const loginFailedEventLog = consoleMessages.find((m) =>
+        m.includes('[Login] trackEvent called: admin_login_failed')
+      );
       expect(loginFailedEventLog).toBeDefined();
 
       await context.close();

@@ -124,20 +124,17 @@ export const Modal: React.FC<Props> = ({
       />
       <div
         ref={modalRef}
-        className={`relative w-full ${sizeClasses[size]} max-h-[90vh] transform animate-fade-in animate-in animate-zoom-in-95 overflow-hidden rounded-xl bg-white shadow-xl transition-all duration-200 ease-out focus:outline-none dark:bg-neutral-900`}
+        className={`relative w-full ${sizeClasses[size]} max-h-[90vh] transform animate-fade-in animate-in animate-zoom-in-95 overflow-hidden rounded-xl bg-surface shadow-xl transition-all duration-200 ease-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2`}
         data-modal-panel
       >
         {title && (
-          <header className="flex items-center justify-between border-b border-neutral-200 px-6 py-4 dark:border-neutral-700">
-            <h2
-              id="modal-title"
-              className="text-lg font-semibold text-neutral-900 dark:text-neutral-100"
-            >
+          <header className="flex items-center justify-between border-b border-border bg-primary-50 px-6 py-4">
+            <h2 id="modal-title" className="text-lg font-semibold text-text-primary">
               {title}
             </h2>
             <button
               type="button"
-              className="rounded-lg p-1 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 dark:hover:bg-neutral-800"
+              className="rounded-lg p-1 text-text-secondary transition-colors hover:bg-neutral-100 hover:text-text-primary focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
               aria-label="Cerrar modal"
               data-modal-close
               onClick={onClose}

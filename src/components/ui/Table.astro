@@ -59,12 +59,12 @@ function getTdClass(column: Column<Record<string, unknown>>) {
 }
 
 function getTrClass(rowIndex: number) {
-  let cls = 'dark:hover:bg-neutral-800/50 transition-colors hover:bg-neutral-50';
+  let cls = 'transition-colors hover:bg-primary-50/30';
   if (rowIndex % 2 === 1) cls += ' bg-neutral-50/50 dark:bg-neutral-800/30';
   return cls;
 }
 
-const headerRowClass = 'border-b border-border bg-neutral-50 dark:bg-neutral-800';
+const headerRowClass = 'border-b border-border bg-primary-50';
 const tableClass = 'w-full border-collapse';
 const loadingContainerClass = 'flex flex-col items-center justify-center py-12';
 const loadingTextClass = 'mt-4 text-text-secondary';
