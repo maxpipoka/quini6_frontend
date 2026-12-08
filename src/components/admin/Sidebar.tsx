@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   LayoutDashboard,
   Settings,
@@ -12,6 +12,7 @@ import { useAuth } from '@/lib/auth/AuthProvider';
 interface SidebarProps {
   isCollapsed?: boolean;
   onToggle?: () => void;
+  currentPath?: string;
 }
 
 const NAV_ITEMS = [
@@ -21,10 +22,15 @@ const NAV_ITEMS = [
 
 const AUTH_NAV_ITEMS = [{ href: '/admin/health', label: 'Salud del sistema', icon: Activity }];
 
-export function Sidebar({ isCollapsed = false, onToggle }: SidebarProps) {
+export function Sidebar({ isCollapsed = false, onToggle, currentPath = '/' }: SidebarProps) {
   const [collapsed, setCollapsed] = useState(isCollapsed);
   const { user, isLoading, logout } = useAuth();
   const STORAGE_KEY = 'sidebar-collapsed';
+
+  // Sync collapsed state with prop changes
+  useEffect(() => {
+    setCollapsed(isCollapsed);
+  }, [isCollapsed]);
 
   // Don't render anything until auth state is resolved
   if (isLoading) {
