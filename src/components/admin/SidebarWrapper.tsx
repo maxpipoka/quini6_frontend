@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { AuthProvider } from '@/lib/auth/AuthProvider';
 import { Sidebar } from './Sidebar';
 
@@ -8,8 +9,18 @@ export function SidebarWrapper({
   isCollapsed?: boolean;
   onToggle?: () => void;
 }) {
-  // Get current path from window.location if available (client-side)
-  const currentPath = typeof window !== 'undefined' ? window.location.pathname : '/';
+  const [isClient, setIsClient] = useState(false);
+  const [currentPath, setCurrentPath] = useState('/');
+
+  useEffect(() => {
+    setIsClient(true);
+    setCurrentPath(window.location.pathname);
+  }, []);
+
+  if (!isClient) {
+    // Return empty to avoid SSR hydration mismatch
+    return null;
+  }
 
   return (
     <AuthProvider>

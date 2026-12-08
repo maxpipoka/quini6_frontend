@@ -13,24 +13,22 @@ export const AuthContext = createContext<AuthContextValue | null>(null);
 const REFRESH_TOKEN_KEY = 'quini6_refresh_token';
 const ACCESS_TOKEN_KEY = 'quini6_access_token';
 
+// These functions are now safe to call only on client-side
+// The isClient state ensures we don't access storage during SSR
 function getStoredRefreshToken(): string | null {
-  if (typeof window === 'undefined') return null;
   return localStorage.getItem(REFRESH_TOKEN_KEY);
 }
 
 function setStoredRefreshToken(token: string | null): void {
-  if (typeof window === 'undefined') return;
   if (token) localStorage.setItem(REFRESH_TOKEN_KEY, token);
   else localStorage.removeItem(REFRESH_TOKEN_KEY);
 }
 
 function getAccessToken(): string | null {
-  if (typeof window === 'undefined') return null;
   return sessionStorage.getItem(ACCESS_TOKEN_KEY);
 }
 
 function setAccessToken(token: string | null): void {
-  if (typeof window === 'undefined') return;
   if (token) sessionStorage.setItem(ACCESS_TOKEN_KEY, token);
   else sessionStorage.removeItem(ACCESS_TOKEN_KEY);
 }
@@ -42,6 +40,8 @@ function clearAuth(setUser: React.Dispatch<React.SetStateAction<User | null>>): 
   setAccessToken(null);
   if (typeof window !== 'undefined') {
     window.__AUTH_USER__ = undefined;
+    // Clear the refresh token cookie
+    document.cookie = 'quini6_refresh_token=; path=/; max-age=0; SameSite=Lax';
   }
 }
 
@@ -51,11 +51,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [accessToken, setAccessTokenState] = useState<string | null>(null);
+  const [isClient, setIsClient] = useState(false);
 
   const isAuthenticated = !!user;
 
+  // Mark as client-side after mount to avoid SSR hydration mismatch
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
   const refresh = useCallback(async () => {
     if (refreshPromise) return refreshPromise;
+
+    // Only access storage on client side
+    if (!isClient) {
+      setIsLoading(false);
+      return;
+    }
 
     const storedRefreshToken = getStoredRefreshToken();
     console.log('[AuthProvider] refresh called, storedRefreshToken:', !!storedRefreshToken);
@@ -194,6 +206,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Skip refresh in dev mode to avoid flash - AuthProvider will get tokens from storage via login page
     if (import.meta.env.DEV) {
       console.log('[AuthProvider] Dev mode - skipping refresh, checking storage');
+      // Only access storage on client side
+      if (!isClient) {
+        setIsLoading(false);
+        return;
+      }
       // Check if we already have tokens in storage (set by login page)
       const accessToken = getAccessToken();
       const refreshToken = getStoredRefreshToken();
@@ -227,7 +244,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
     void refresh();
-  }, [refresh]);
+  }, [refresh, isClient]);
 
   const login = useCallback(
     async (creds: LoginCredentials) => {
@@ -271,6 +288,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(async () => {
     console.log('[AuthProvider] logout called');
+    // Only access storage on client side
+    if (!isClient) return;
+
     const storedRefreshToken = getStoredRefreshToken();
     const storedAccessToken = getAccessToken();
     if (storedRefreshToken) {
@@ -293,9 +313,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (typeof window !== 'undefined') {
       window.location.href = '/admin/login';
     }
-  }, [getStoredRefreshToken]);
+  }, [getStoredRefreshToken, isClient]);
 
   const logoutAll = useCallback(async () => {
+    if (!isClient) return;
     const storedRefreshToken = getStoredRefreshToken();
     if (storedRefreshToken) {
       try {
@@ -312,7 +333,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     }
     clearAuth(setUser);
-  }, [getStoredRefreshToken, accessToken]);
+  }, [getStoredRefreshToken, accessToken, isClient]);
 
   const changePassword = useCallback(
     async (data: ChangePasswordInput) => {

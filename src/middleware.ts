@@ -16,7 +16,7 @@ const PUBLIC_PATHS = [
 ];
 
 export const onRequest = defineMiddleware(async (context, next) => {
-  const { url, cookies } = context;
+  const { url, cookies, redirect } = context;
   const pathname = url.pathname;
 
   // Extract request ID from incoming headers for Sentry correlation
@@ -60,8 +60,38 @@ export const onRequest = defineMiddleware(async (context, next) => {
     console.log('[Middleware] API Session OK, proceeding');
   }
 
-  // Page routes (/admin/*) are protected client-side by AuthProvider using JWT
-  // No server-side cookie validation - avoids cross-domain issues
+  // Protect page routes /admin/* (except login) - check for auth cookie
+  if (pathname.startsWith('/admin') && !pathname.startsWith('/admin/login')) {
+    // Check for refresh token cookie (set by backend on login)
+    const refreshTokenCookie = cookies.get('quini6_refresh_token');
+    // Also check Authorization header for Bearer token (used by client-side fetches)
+    const authHeader = context.request.headers.get('authorization') ?? '';
+    const hasBearerToken = authHeader.startsWith('Bearer ');
+
+    // E2E tests can use x-test-session header
+    const testSessionHeader = context.request.headers.get('x-test-session');
+    const hasTestSession = testSessionHeader === 'test-session';
+
+    console.log(
+      '[Middleware] Admin Page Path:',
+      pathname,
+      'hasRefreshCookie:',
+      !!refreshTokenCookie?.value,
+      'hasBearerToken:',
+      hasBearerToken,
+      'hasTestSession:',
+      hasTestSession
+    );
+
+    if (!refreshTokenCookie?.value && !hasBearerToken && !hasTestSession) {
+      console.log('[Middleware] NO SESSION - Redirecting to /admin/login');
+      // Redirect to login page with current path as redirect parameter
+      const loginUrl = new URL('/admin/login', url.origin);
+      loginUrl.searchParams.set('redirect', pathname);
+      return redirect(loginUrl.toString(), 302);
+    }
+    console.log('[Middleware] Admin Page Session OK, proceeding');
+  }
 
   return next();
 });

@@ -139,6 +139,8 @@ import Layout from './layout.astro';
         }
         if (result.refreshToken) {
           localStorage.setItem('quini6_refresh_token', result.refreshToken);
+          // Also set cookie for middleware session verification
+          document.cookie = `quini6_refresh_token=${encodeURIComponent(result.refreshToken)}; path=/; max-age=2592000; SameSite=Lax`; // 30 days
         }
 
         // Verify tokens were stored before redirect
