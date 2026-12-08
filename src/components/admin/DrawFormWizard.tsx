@@ -382,21 +382,21 @@ export function DrawFormWizard({
         <div
           className={`flex size-10 items-center justify-center rounded-full text-sm font-semibold transition-all ${
             isComplete
-              ? 'bg-primary-500 text-white'
+              ? 'bg-primary-600 text-white'
               : isCurrent
-                ? 'bg-primary-500/20 border-2 border-primary-500 text-primary-500'
+                ? 'bg-primary-100 border-2 border-primary-500 text-primary-600 dark:bg-primary-900/30 dark:text-primary-400'
                 : 'border-2 border-border bg-surface text-text-muted'
           }`}
         >
           {isComplete ? <Check className="size-5" aria-hidden="true" /> : index + 1}
         </div>
         <span
-          className={`mt-1 text-center text-xs font-medium ${isCurrent ? 'text-primary-500' : 'text-text-muted'}`}
+          className={`mt-1 text-center text-xs font-medium ${isCurrent ? 'text-primary-600 dark:text-primary-400' : 'text-text-muted'}`}
         >
           {MODALITY_LABELS[modality]}
         </span>
         <div
-          className={`mt-1 h-1 w-20 transition-colors ${index < 3 ? (step?.isValid ? 'bg-primary-500' : 'bg-border') : ''}`}
+          className={`mt-1 h-1 w-20 transition-colors ${index < 3 ? (step?.isValid ? 'bg-primary-600' : 'bg-border') : ''}`}
         />
       </div>
     );
@@ -435,13 +435,13 @@ export function DrawFormWizard({
             required
             disabled={isLoading}
             className={`w-full rounded-lg border border-border bg-surface px-4 py-2.5 text-text-primary placeholder-text-muted transition-colors focus:border-transparent focus:outline-none focus:ring-2 focus:ring-primary-500 disabled:cursor-not-allowed disabled:opacity-50 ${
-              state.officialNumberError ? 'border-error-500 focus:ring-error-500' : ''
+              state.officialNumberError ? 'border-error-600 focus:ring-error-500' : ''
             }`}
             aria-invalid={!!state.officialNumberError}
             aria-describedby={state.officialNumberError ? 'official-number-error' : undefined}
           />
           {state.officialNumberError && (
-            <p id="official-number-error" className="mt-1 text-sm text-error-500" role="alert">
+            <p id="official-number-error" className="mt-1 text-sm text-error-600 dark:text-error-400" role="alert">
               {state.officialNumberError}
             </p>
           )}
@@ -459,13 +459,13 @@ export function DrawFormWizard({
             required
             disabled={isLoading}
             className={`w-full rounded-lg border border-border bg-surface px-4 py-2.5 text-text-primary placeholder-text-muted transition-colors focus:border-transparent focus:outline-none focus:ring-2 focus:ring-primary-500 disabled:cursor-not-allowed disabled:opacity-50 ${
-              state.drawDateError ? 'border-error-500 focus:ring-error-500' : ''
+              state.drawDateError ? 'border-error-600 focus:ring-error-500' : ''
             }`}
             aria-invalid={!!state.drawDateError}
             aria-describedby={state.drawDateError ? 'draw-date-error' : undefined}
           />
           {state.drawDateError && (
-            <p id="draw-date-error" className="mt-1 text-sm text-error-500" role="alert">
+            <p id="draw-date-error" className="mt-1 text-sm text-error-600 dark:text-error-400" role="alert">
               {state.drawDateError}
             </p>
           )}
@@ -499,7 +499,7 @@ export function DrawFormWizard({
             {currentStepData.errors.length > 0 && (
               <p
                 id={`${currentStepData.modality}-errors`}
-                className="text-sm text-error-500"
+                className="text-sm text-error-600 dark:text-error-400"
                 role="alert"
               >
                 {currentStepData.errors.join('. ')}
@@ -511,7 +511,7 @@ export function DrawFormWizard({
 
       {state.submitError && (
         <div
-          className="bg-error-500/10 border-error-500/20 flex items-center gap-2 rounded-lg border p-3 text-error-500"
+          className="bg-error-50 border-error-200 flex items-center gap-2 rounded-lg border p-3 text-error-600 dark:bg-error-900/20 dark:border-error-800 dark:text-error-400"
           role="alert"
         >
           <AlertCircle className="size-5 flex-shrink-0" aria-hidden="true" />
@@ -557,7 +557,7 @@ export function DrawFormWizard({
             <button
               type="submit"
               disabled={!canSubmit || isLoading}
-              className="hover:bg-primary-500/90 flex items-center gap-2 rounded-lg bg-primary-500 px-4 py-2.5 text-white transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 focus:ring-offset-surface disabled:cursor-not-allowed disabled:opacity-50"
+              className="hover:bg-primary-600/90 flex items-center gap-2 rounded-lg bg-primary-600 px-4 py-2.5 text-white transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 focus:ring-offset-surface disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isLoading ? (
                 <>
@@ -576,7 +576,7 @@ export function DrawFormWizard({
               type="button"
               onClick={() => dispatch({ type: 'NEXT_STEP' })}
               disabled={!canGoNext || isLoading}
-              className="hover:bg-primary-500/90 flex items-center gap-2 rounded-lg bg-primary-500 px-4 py-2.5 text-white transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 focus:ring-offset-surface disabled:cursor-not-allowed disabled:opacity-50"
+              className="hover:bg-primary-600/90 flex items-center gap-2 rounded-lg bg-primary-600 px-4 py-2.5 text-white transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 focus:ring-offset-surface disabled:cursor-not-allowed disabled:opacity-50"
             >
               <span>Siguiente</span>
               <ChevronRight className="size-4" aria-hidden="true" />

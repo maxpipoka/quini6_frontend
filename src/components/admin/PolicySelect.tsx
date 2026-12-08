@@ -48,7 +48,7 @@ export const PolicySelect: React.FC<Props> = ({
 
   return (
     <fieldset className="space-y-3" aria-describedby={ariaDescribedBy}>
-      <legend className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
+      <legend className="text-sm font-medium text-text-primary">
         Política de conflicto
       </legend>
       <div
@@ -65,7 +65,7 @@ export const PolicySelect: React.FC<Props> = ({
               ${
                 value === option.value
                   ? 'dark:bg-primary-900/20 border-primary-500 bg-primary-50'
-                  : 'border-neutral-200 hover:border-neutral-300 dark:border-neutral-700 dark:hover:border-neutral-600'
+                  : 'border-border hover:border-border-strong'
               }
               ${isDisabled ? 'cursor-not-allowed opacity-50' : ''}`}
           >
@@ -80,10 +80,10 @@ export const PolicySelect: React.FC<Props> = ({
               aria-describedby={`${option.value}-description`}
             />
             <div className="min-w-0 flex-1">
-              <p className="font-medium text-neutral-900 dark:text-neutral-100">{option.label}</p>
+              <p className="font-medium text-text-primary">{option.label}</p>
               <p
                 id={`${option.value}-description`}
-                className="mt-0.5 text-sm text-neutral-500 dark:text-neutral-400"
+                className="mt-0.5 text-sm text-text-secondary"
               >
                 {option.description}
               </p>
@@ -92,7 +92,7 @@ export const PolicySelect: React.FC<Props> = ({
         ))}
       </div>
       {isDisabled && validCount === 0 && (
-        <p className="text-xs italic text-neutral-500 dark:text-neutral-400">
+        <p className="text-xs italic text-text-secondary">
           Seleccione una política después de validar el archivo (mínimo 1 fila válida)
         </p>
       )}

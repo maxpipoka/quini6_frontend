@@ -184,12 +184,18 @@ export const NumberInput: React.FC<NumberInputProps> = ({
       if (numbers.length === 6) {
         const uniqueError = validateUniqueNumbers(numbers);
         if (uniqueError) {
-          // Mark all fields with duplicate error
-          const dupErrors = fieldErrors.map((_, i) => {
-            const num = numbers[i];
-            return num !== undefined && numbers.indexOf(num) !== numbers.lastIndexOf(num)
-              ? 'Los números no pueden repetirse'
-              : '';
+          // Only mark the specific fields that have duplicate values (second occurrence)
+          const dupErrors = newFieldErrors.map((_, i) => {
+            const num = parseInt(newFieldValues[i] ?? '', 10);
+            if (!isNaN(num) && num >= 0 && num <= 45) {
+              // Check if this number appears more than once in the array
+              const firstIndex = newFieldValues.findIndex(
+                (v) => v !== '' && parseInt(v, 10) === num
+              );
+              // Only show error on subsequent occurrences (not the first one)
+              return firstIndex !== i ? 'Los números no pueden repetirse' : '';
+            }
+            return '';
           });
           setFieldErrors(dupErrors);
         }

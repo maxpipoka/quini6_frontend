@@ -309,13 +309,13 @@ export const ImportWizard: React.FC<Props> = ({ onImportSuccess }) => {
     <div className="space-y-6">
       <div className="text-center">
         <UploadIcon
-          className="mx-auto size-16 text-neutral-400 dark:text-neutral-500"
+          className="mx-auto size-16 text-text-muted"
           aria-hidden={true}
         />
-        <h2 className="mt-4 text-xl font-semibold text-neutral-900 dark:text-neutral-100">
+        <h2 className="mt-4 text-xl font-semibold text-text-primary">
           Importar sorteos masivamente
         </h2>
-        <p className="mt-2 text-neutral-500 dark:text-neutral-400">
+        <p className="mt-2 text-text-secondary">
           Carga un archivo CSV o XLSX con los sorteos a importar
         </p>
       </div>
@@ -328,7 +328,7 @@ export const ImportWizard: React.FC<Props> = ({ onImportSuccess }) => {
         data-testid="file-dropzone"
       />
 
-      <div className="space-y-1 text-sm text-neutral-500 dark:text-neutral-400">
+      <div className="space-y-1 text-sm text-text-secondary">
         <p>" Formato: CSV (UTF-8) o Excel (.xlsx)</p>
         <p>" Columnas requeridas: officialNumber, drawDate, modality, numbers</p>
         <p>" Máximo 10 MB / 10,000 filas</p>
@@ -371,7 +371,7 @@ export const ImportWizard: React.FC<Props> = ({ onImportSuccess }) => {
     return (
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-semibold text-neutral-900 dark:text-neutral-100">
+          <h2 className="text-xl font-semibold text-text-primary">
             Vista previa ({validRows.length} válidas, {invalidRows.length} inválidas)
           </h2>
           <Button variant="secondary" onClick={() => setStep('upload')}>
@@ -385,8 +385,8 @@ export const ImportWizard: React.FC<Props> = ({ onImportSuccess }) => {
           selectedRows={selectedRows}
         />
 
-        <div className="flex items-center justify-between border-t border-neutral-200 pt-4 dark:border-neutral-700">
-          <div className="text-sm text-neutral-500 dark:text-neutral-400">
+        <div className="flex items-center justify-between border-t border-border pt-4">
+          <div className="text-sm text-text-secondary">
             {selectedRows.size} de {validRows.length} filas válidas seleccionadas
           </div>
           <div className="flex gap-3">
@@ -417,24 +417,24 @@ export const ImportWizard: React.FC<Props> = ({ onImportSuccess }) => {
 
   const renderConfirmStep = () => (
     <div className="space-y-6">
-      <h2 className="text-xl font-semibold text-neutral-900 dark:text-neutral-100">
+      <h2 className="text-xl font-semibold text-text-primary">
         Confirmar importación
       </h2>
 
       <PolicySelect value={policy} onChange={setPolicy} validCount={selectedRows.size} />
 
-      <div className="dark:bg-neutral-800/50 rounded-lg border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-700">
-        <h3 className="mb-2 font-medium text-neutral-900 dark:text-neutral-100">Resumen</h3>
+      <div className="rounded-lg border border-border bg-surface/50 p-4">
+        <h3 className="mb-2 font-medium text-text-primary">Resumen</h3>
         <dl className="space-y-1 text-sm">
           <div className="flex justify-between">
-            <dt className="text-neutral-500 dark:text-neutral-400">Filas seleccionadas:</dt>
-            <dd className="font-medium text-neutral-900 dark:text-neutral-100">
+            <dt className="text-text-secondary">Filas seleccionadas:</dt>
+            <dd className="font-medium text-text-primary">
               {selectedRows.size}
             </dd>
           </div>
           <div className="flex justify-between">
-            <dt className="text-neutral-500 dark:text-neutral-400">Política de conflicto:</dt>
-            <dd className="font-medium capitalize text-neutral-900 dark:text-neutral-100">
+            <dt className="text-text-secondary">Política de conflicto:</dt>
+            <dd className="font-medium capitalize text-text-primary">
               {policy}
             </dd>
           </div>
@@ -454,7 +454,7 @@ export const ImportWizard: React.FC<Props> = ({ onImportSuccess }) => {
 
   const renderProgressStep = () => (
     <div className="space-y-6 text-center">
-      <h2 className="text-xl font-semibold text-neutral-900 dark:text-neutral-100">
+      <h2 className="text-xl font-semibold text-text-primary">
         {progressStageRef.current === 'processing'
           ? 'Procesando archivo...'
           : 'Guardando sorteos...'}
@@ -490,7 +490,7 @@ export const ImportWizard: React.FC<Props> = ({ onImportSuccess }) => {
       <div className="space-y-6 text-center">
         <div
           className={`mx-auto flex size-16 items-center justify-center rounded-full ${
-            isError ? 'dark:bg-error-900/30 bg-error-100' : 'dark:bg-success-700/30 bg-success-100'
+            isError ? 'dark:bg-error-900/20 bg-error-50' : 'dark:bg-success-900/20 bg-success-50'
           }`}
         >
           {isError ? (
@@ -502,11 +502,11 @@ export const ImportWizard: React.FC<Props> = ({ onImportSuccess }) => {
             />
           )}
         </div>
-        <h2 className="text-xl font-semibold text-neutral-900 dark:text-neutral-100">
+        <h2 className="text-xl font-semibold text-text-primary">
           {toast?.title ?? 'Importación completada'}
         </h2>
         {toast?.message && (
-          <p className="text-neutral-500 dark:text-neutral-400">{toast.message}</p>
+          <p className="text-text-secondary">{toast.message}</p>
         )}
 
         <div className="flex justify-center gap-3">
@@ -549,7 +549,7 @@ export const ImportWizard: React.FC<Props> = ({ onImportSuccess }) => {
           title="Confirmar importación"
           size="md"
         >
-          <p className="mb-4 text-neutral-600 dark:text-neutral-400">
+          <p className="mb-4 text-text-secondary">
             Se importarán <strong>{selectedRows.size}</strong> sorteos con la política{' '}
             <strong>{policy}</strong>. Esta acción no se puede deshacer.
           </p>

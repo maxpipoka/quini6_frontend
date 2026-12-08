@@ -43,12 +43,12 @@ export const DrawCard: React.FC<DrawCardProps> = ({ draw, onClick, variant = 'de
 
       <footer className="flex items-center justify-between text-caption text-text-secondary">
         <div className="flex items-center gap-2">
-          <span className="dark:bg-primary-900/30 rounded bg-primary-100 px-2 py-0.5 text-primary-700 dark:text-primary-300">
+          <span className="rounded bg-primary-100 px-2 py-0.5 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300">
             C: <NumberBall number={draw.complementary} size="sm" variant="secondary" />
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="rounded bg-amber-100 px-2 py-0.5 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
+          <span className="rounded bg-warning-100 px-2 py-0.5 text-warning-700 dark:bg-warning-900/30 dark:text-warning-300">
             R: <NumberBall number={draw.reintegro} size="sm" variant="warning" />
           </span>
         </div>

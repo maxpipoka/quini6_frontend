@@ -55,13 +55,13 @@ export function ImportHistoryTable() {
   const getPolicyBadgeClass = (policy: schemas.ImportPolicy): string => {
     switch (policy) {
       case 'skip':
-        return 'bg-amber-100 text-amber-800';
+        return 'bg-warning-50 text-warning-600 dark:bg-warning-900/20 dark:text-warning-400';
       case 'replace':
-        return 'bg-blue-100 text-blue-800';
+        return 'bg-primary-50 text-primary-600 dark:bg-primary-900/20 dark:text-primary-400';
       case 'merge':
-        return 'bg-purple-100 text-purple-800';
+        return 'bg-accent-50 text-accent-600 dark:bg-accent-900/20 dark:text-accent-400';
       default:
-        return 'bg-neutral-100 text-neutral-800';
+        return 'bg-neutral-50 text-neutral-600 dark:bg-neutral-900/20 dark:text-neutral-400';
     }
   };
 

@@ -116,7 +116,7 @@ export const SearchForm: React.FC<SearchFormProps> = ({ apiBaseUrl }) => {
         <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
           <button
             type="button"
-            className="rounded-lg border border-border bg-surface px-4 py-2 font-medium text-text-primary transition-colors hover:bg-neutral-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-neutral-800 dark:hover:bg-neutral-700"
+            className="rounded-lg border border-border bg-surface px-4 py-2 font-medium text-text-primary transition-colors hover:bg-surface-elevated focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
             onClick={handleClear}
           >
             Limpiar
@@ -182,7 +182,7 @@ export const SearchForm: React.FC<SearchFormProps> = ({ apiBaseUrl }) => {
                       </p>
                       <p className="text-text-secondary">{formatLongDate(match.drawDate)}</p>
                     </div>
-                    <span className="rounded-full bg-primary-100 px-3 py-1 text-xs font-semibold text-primary-700 dark:bg-primary-900 dark:text-primary-300">
+                    <span className="rounded-full bg-primary-50 px-3 py-1 text-xs font-semibold text-primary-600 dark:bg-primary-900/30 dark:text-primary-400">
                       {MODALITY_LABELS[match.modality as Modality] ?? match.modality}
                     </span>
                   </div>

@@ -73,8 +73,8 @@ export function ImportErrorDetails({ importId }: ImportErrorDetailsProps) {
         onClick={handleToggle}
         className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm transition-colors ${
           hasErrors
-            ? 'bg-error-500/10 hover:bg-error-500/20 text-error-500'
-            : 'bg-success-500/10 hover:bg-success-500/20 text-success-500'
+            ? 'bg-error-50 text-error-600 hover:bg-error-100 dark:bg-error-900/20 dark:hover:bg-error-900/30 dark:text-error-400'
+            : 'bg-success-50 text-success-600 hover:bg-success-100 dark:bg-success-900/20 dark:hover:bg-success-900/30 dark:text-success-400'
         }`}
         aria-expanded={isExpanded}
         aria-label={
@@ -145,7 +145,7 @@ export function ImportErrorDetails({ importId }: ImportErrorDetailsProps) {
                 {errors.map((err, index) => (
                   <div
                     key={`${err.rowNumber}-${err.field}-${index}`}
-                    className="border-error-500/20 bg-error-500/5 rounded-lg border p-4"
+                    className="border-error-200 bg-error-50 rounded-lg border p-4 dark:border-error-800 dark:bg-error-900/20"
                   >
                     <div className="flex items-start gap-3">
                       <AlertCircleIcon className="mt-0.5 size-5 flex-shrink-0 text-error-500" />
@@ -154,7 +154,7 @@ export function ImportErrorDetails({ importId }: ImportErrorDetailsProps) {
                           <span className="font-medium text-text-primary">
                             Fila {err.rowNumber}
                           </span>
-                          <span className="bg-error-500/10 rounded px-2 py-0.5 text-xs font-medium text-error-500">
+                          <span className="bg-error-100 rounded px-2 py-0.5 text-xs font-medium text-error-700 dark:bg-error-900/30 dark:text-error-400">
                             {formatField(err.field)}
                           </span>
                         </div>

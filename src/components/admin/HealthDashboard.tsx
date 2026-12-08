@@ -36,13 +36,13 @@ interface HealthDashboardProps {
 function getStatusColor(status: string): string {
   switch (status) {
     case 'ok':
-      return 'text-success-600 bg-success-100 dark:bg-success-900/30 dark:text-success-400';
+      return 'text-success-600 bg-success-50 dark:bg-success-900/20 dark:text-success-400';
     case 'degraded':
-      return 'text-warning-600 bg-warning-100 dark:bg-warning-900/30 dark:text-warning-400';
+      return 'text-warning-600 bg-warning-50 dark:bg-warning-900/20 dark:text-warning-400';
     case 'down':
-      return 'text-error-600 bg-error-100 dark:bg-error-900/30 dark:text-error-400';
+      return 'text-error-600 bg-error-50 dark:bg-error-900/20 dark:text-error-400';
     default:
-      return 'text-neutral-600 bg-neutral-100 dark:bg-neutral-900/30 dark:text-neutral-400';
+      return 'text-text-muted bg-surface dark:bg-surface';
   }
 }
 
@@ -270,24 +270,24 @@ export const HealthDashboard: React.FC<HealthDashboardProps> = ({
             <Activity className="size-5" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-xl font-semibold text-neutral-900 dark:text-neutral-100">
+            <h2 className="text-xl font-semibold text-text-primary">
               Salud del sistema
             </h2>
-            <p className="text-sm text-neutral-500 dark:text-neutral-400">
+            <p className="text-sm text-text-secondary">
               Monitoreo de API y base de datos
             </p>
           </div>
         </div>
         <div className="flex items-center gap-3">
           {lastRefresh && (
-            <span className="text-sm text-neutral-500 dark:text-neutral-400">
+            <span className="text-sm text-text-secondary">
               Última actualización: {formatTimestamp(lastRefresh.toISOString())}
             </span>
           )}
           <button
             onClick={handleManualRefresh}
             disabled={isLoading}
-            className="inline-flex items-center gap-2 rounded-lg border border-neutral-300 bg-neutral-100 px-4 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700"
+            className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-text-primary hover:bg-surface-elevated focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 focus:ring-offset-surface disabled:cursor-not-allowed disabled:opacity-50"
             data-testid="refresh-button"
           >
             <RefreshCw
@@ -327,7 +327,7 @@ export const HealthDashboard: React.FC<HealthDashboardProps> = ({
               ? getStatusColor(apiHealth.status)
                   .replace('text-', 'bg-')
                   .replace('dark:bg-', 'dark:bg-')
-              : 'border-neutral-200 bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-800'
+              : 'border-border bg-surface dark:border-border dark:bg-surface'
           }`}
           data-testid="api-status-card"
         >
@@ -337,10 +337,10 @@ export const HealthDashboard: React.FC<HealthDashboardProps> = ({
                 <Server className="size-5" aria-hidden="true" />
               </div>
               <div>
-                <h3 className="font-semibold text-neutral-900 dark:text-neutral-100">
+                <h3 className="font-semibold text-text-primary">
                   API Backend
                 </h3>
-                <p className="text-sm text-neutral-500 dark:text-neutral-400">
+                <p className="text-sm text-text-secondary">
                   Estado del servicio principal
                 </p>
               </div>
@@ -354,17 +354,17 @@ export const HealthDashboard: React.FC<HealthDashboardProps> = ({
                     {getStatusIcon(apiHealth.status)}
                     {getStatusLabel(apiHealth.status)}
                   </span>
-                  <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                  <p className="mt-1 text-xs text-text-secondary">
                     v{apiHealth.version} · Uptime: {Math.floor(apiHealth.uptime)}s
                   </p>
                 </>
               ) : isLoading ? (
-                <div className="flex items-center gap-2 text-neutral-500 dark:text-neutral-400">
+                <div className="flex items-center gap-2 text-text-secondary">
                   <RefreshCw className="size-4 animate-spin" aria-hidden="true" />
                   <span className="text-sm">Comprobando...</span>
                 </div>
               ) : (
-                <span className="text-sm text-neutral-500 dark:text-neutral-400">Sin datos</span>
+                <span className="text-sm text-text-secondary">Sin datos</span>
               )}
             </div>
           </div>
@@ -372,14 +372,14 @@ export const HealthDashboard: React.FC<HealthDashboardProps> = ({
           {apiHealth && (
             <div className="mt-4 grid grid-cols-2 gap-4 text-sm">
               <div>
-                <span className="text-neutral-500 dark:text-neutral-400">Timestamp</span>
-                <p className="mt-1 font-mono text-neutral-900 dark:text-neutral-100">
+                <span className="text-text-secondary">Timestamp</span>
+                <p className="mt-1 font-mono text-text-primary">
                   {formatTimestamp(apiHealth.timestamp)}
                 </p>
               </div>
               <div>
-                <span className="text-neutral-500 dark:text-neutral-400">Versión</span>
-                <p className="mt-1 font-mono text-neutral-900 dark:text-neutral-100">
+                <span className="text-text-secondary">Versión</span>
+                <p className="mt-1 font-mono text-text-primary">
                   {apiHealth.version}
                 </p>
               </div>
@@ -394,7 +394,7 @@ export const HealthDashboard: React.FC<HealthDashboardProps> = ({
               ? getStatusColor(dbHealth.status)
                   .replace('text-', 'bg-')
                   .replace('dark:bg-', 'dark:bg-')
-              : 'border-neutral-200 bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-800'
+              : 'border-border bg-surface dark:border-border dark:bg-surface'
           }`}
           data-testid="db-status-card"
         >
@@ -404,10 +404,10 @@ export const HealthDashboard: React.FC<HealthDashboardProps> = ({
                 <Database className="size-5" aria-hidden="true" />
               </div>
               <div>
-                <h3 className="font-semibold text-neutral-900 dark:text-neutral-100">
+                <h3 className="font-semibold text-text-primary">
                   Base de Datos
                 </h3>
-                <p className="text-sm text-neutral-500 dark:text-neutral-400">
+                <p className="text-sm text-text-secondary">
                   Conexión y latencia
                 </p>
               </div>
@@ -421,17 +421,17 @@ export const HealthDashboard: React.FC<HealthDashboardProps> = ({
                     {getStatusIcon(dbHealth.status)}
                     {getStatusLabel(dbHealth.status)}
                   </span>
-                  <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                  <p className="mt-1 text-xs text-text-secondary">
                     Latencia: {dbHealth.latency.toFixed(1)}ms
                   </p>
                 </>
               ) : isLoading ? (
-                <div className="flex items-center gap-2 text-neutral-500 dark:text-neutral-400">
+                <div className="flex items-center gap-2 text-text-secondary">
                   <RefreshCw className="size-4 animate-spin" aria-hidden="true" />
                   <span className="text-sm">Comprobando...</span>
                 </div>
               ) : (
-                <span className="text-sm text-neutral-500 dark:text-neutral-400">Sin datos</span>
+                <span className="text-sm text-text-secondary">Sin datos</span>
               )}
             </div>
           </div>
@@ -439,14 +439,14 @@ export const HealthDashboard: React.FC<HealthDashboardProps> = ({
           {dbHealth && (
             <div className="mt-4 grid grid-cols-2 gap-4 text-sm">
               <div>
-                <span className="text-neutral-500 dark:text-neutral-400">Timestamp</span>
-                <p className="mt-1 font-mono text-neutral-900 dark:text-neutral-100">
+                <span className="text-text-secondary">Timestamp</span>
+                <p className="mt-1 font-mono text-text-primary">
                   {formatTimestamp(dbHealth.timestamp)}
                 </p>
               </div>
               <div>
-                <span className="text-neutral-500 dark:text-neutral-400">Latencia</span>
-                <p className="mt-1 font-mono text-neutral-900 dark:text-neutral-100">
+                <span className="text-text-secondary">Latencia</span>
+                <p className="mt-1 font-mono text-text-primary">
                   {dbHealth.latency.toFixed(1)}ms
                 </p>
               </div>
@@ -456,17 +456,17 @@ export const HealthDashboard: React.FC<HealthDashboardProps> = ({
       </div>
 
       {/* History Table */}
-      <div className="overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-700">
+      <div className="overflow-hidden rounded-xl border border-border">
         <button
           onClick={() => setShowHistory(!showHistory)}
-          className="flex w-full items-center justify-between bg-neutral-50 px-5 py-3 transition-colors hover:bg-neutral-100 dark:bg-neutral-800 dark:hover:bg-neutral-700"
+          className="flex w-full items-center justify-between bg-surface px-5 py-3 transition-colors hover:bg-surface-elevated"
           data-testid="history-toggle"
         >
-          <span className="font-medium text-neutral-900 dark:text-neutral-100">
+          <span className="font-medium text-text-primary">
             Historial de comprobaciones
           </span>
           <span className="flex items-center gap-2">
-            <span className="text-sm text-neutral-500 dark:text-neutral-400">
+            <span className="text-sm text-text-secondary">
               {history.length} registros
             </span>
             {showHistory ? (
@@ -481,35 +481,35 @@ export const HealthDashboard: React.FC<HealthDashboardProps> = ({
           <div className="overflow-x-auto">
             <table className="w-full" data-testid="history-table">
               <thead>
-                <tr className="border-b border-neutral-200 bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-800">
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+                <tr className="border-b border-border bg-surface dark:border-border dark:bg-surface">
+                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-text-secondary">
                     Fecha y hora
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-text-secondary">
                     API
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-text-secondary">
                     Base de datos
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-text-secondary">
                     Detalles
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-200 dark:divide-neutral-700">
+              <tbody className="divide-y divide-border">
                 {history.length === 0 ? (
                   <tr>
                     <td
                       colSpan={4}
-                      className="px-4 py-8 text-center text-neutral-500 dark:text-neutral-400"
+                      className="px-4 py-8 text-center text-text-secondary"
                     >
                       No hay historial disponible
                     </td>
                   </tr>
                 ) : (
                   history.map((entry, index) => (
-                    <tr key={index} className="dark:hover:bg-neutral-800/50 hover:bg-neutral-50">
-                      <td className="px-4 py-3 font-mono text-sm text-neutral-900 dark:text-neutral-100">
+                    <tr key={index} className="hover:bg-surface-elevated">
+                      <td className="px-4 py-3 font-mono text-sm text-text-primary">
                         {formatTimestamp(entry.timestamp)}
                       </td>
                       <td className="px-4 py-3">
@@ -521,7 +521,7 @@ export const HealthDashboard: React.FC<HealthDashboardProps> = ({
                             {getStatusLabel(entry.apiHealth.status)}
                           </span>
                         ) : (
-                          <span className="text-sm text-neutral-400 dark:text-neutral-500">—</span>
+                          <span className="text-sm text-text-muted">—</span>
                         )}
                       </td>
                       <td className="px-4 py-3">
@@ -533,10 +533,10 @@ export const HealthDashboard: React.FC<HealthDashboardProps> = ({
                             {getStatusLabel(entry.dbHealth.status)}
                           </span>
                         ) : (
-                          <span className="text-sm text-neutral-400 dark:text-neutral-500">—</span>
+                          <span className="text-sm text-text-muted">—</span>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-sm text-neutral-500 dark:text-neutral-400">
+                      <td className="px-4 py-3 text-sm text-text-secondary">
                         {entry.apiHealth && entry.dbHealth ? (
                           <>
                             API v{entry.apiHealth.version} · DB {entry.dbHealth.latency.toFixed(1)}
@@ -560,7 +560,7 @@ export const HealthDashboard: React.FC<HealthDashboardProps> = ({
       </div>
 
       {/* Auto-refresh indicator */}
-      <div className="flex items-center justify-center gap-2 text-xs text-neutral-500 dark:text-neutral-400">
+      <div className="flex items-center justify-center gap-2 text-xs text-text-secondary">
         <span className="flex items-center gap-1">
           <span className="size-2 animate-pulse rounded-full bg-success-500" aria-hidden="true" />
           Auto-actualización cada 30s

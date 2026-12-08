@@ -2,12 +2,20 @@ import React, { useEffect, useState } from 'react';
 
 type ToastType = 'success' | 'error' | 'warning' | 'info';
 
+// Default durations by type: errors/warnings persist, success/info auto-dismiss
+const DEFAULT_DURATIONS: Record<ToastType, number> = {
+  success: 5000,
+  error: 0,      // Persistent - user must dismiss
+  warning: 0,    // Persistent - user must dismiss
+  info: 8000,
+};
+
 interface ToastProps {
   type: ToastType;
   title: string;
   message?: string;
   requestId?: string;
-  duration?: number;
+  duration?: number; // Override default; 0 = persistent
   action?: {
     label: string;
     onClick: () => void;
@@ -21,23 +29,25 @@ const Toast: React.FC<ToastProps> = ({
   title,
   message,
   requestId,
-  duration = 5000,
+  duration,
   action,
   onClose,
-  'aria-live': ariaLive = 'polite',
+  'aria-live': ariaLive = type === 'error' ? 'assertive' : 'polite',
 }) => {
+  // Use type-specific default if not explicitly provided
+  const effectiveDuration = duration ?? DEFAULT_DURATIONS[type];
   const [isVisible, setIsVisible] = useState(true);
 
   useEffect(() => {
-    if (duration > 0) {
+    if (effectiveDuration > 0) {
       const timer = setTimeout(() => {
         setIsVisible(false);
         setTimeout(() => onClose?.(), 200);
-      }, duration);
+      }, effectiveDuration);
       return () => clearTimeout(timer);
     }
     return undefined;
-  }, [duration, onClose]);
+  }, [effectiveDuration, onClose]);
 
   if (!isVisible) return null;
 
@@ -137,13 +147,13 @@ const Toast: React.FC<ToastProps> = ({
         ${config.bg} ${config.border} ${config.text}
         min-w-[300px] max-w-md animate-fade-in animate-in
         animate-slide-in-from-top-2 duration-300
-        ${duration === 0 ? '' : 'animate-out duration-200'}
+        ${effectiveDuration === 0 ? '' : 'animate-out duration-200'}
       `}
       role="alert"
       aria-live={ariaLive}
       aria-label={config.ariaLabel}
       data-toast
-      data-duration={duration}
+      data-duration={effectiveDuration}
     >
       <div className="mt-0.5 flex-shrink-0" aria-hidden="true">
         {config.icon}

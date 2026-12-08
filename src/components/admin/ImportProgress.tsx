@@ -106,14 +106,14 @@ export const ImportProgress: React.FC<Props> = ({
           />
         )}
         <div className="min-w-0 flex-1">
-          <p className="font-medium text-neutral-900 dark:text-neutral-100">
+          <p className="font-medium text-text-primary">
             {isCompleted
               ? 'Importación completada'
               : isError
                 ? 'Error en la importación'
                 : stageLabels[currentStage]}
           </p>
-          <p className="text-sm text-neutral-500 dark:text-neutral-400">
+          <p className="text-sm text-text-secondary">
             ID: <code className="font-mono">{importId.slice(0, 8)}...</code>
           </p>
         </div>

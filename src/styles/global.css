@@ -284,11 +284,24 @@ html {
     scroll-behavior: auto;
   }
 
+  /* Disable decorative animations but keep functional ones */
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  /* Keep loading spinners visible for status feedback */
+  .animate-spin,
+  [class*="animate-spin"] {
+    animation-duration: 1s !important;
+    animation-iteration-count: infinite !important;
+  }
+
+  /* Keep focus transitions for accessibility */
+  *:focus-visible {
     transition-duration: 0.01ms !important;
   }
 }

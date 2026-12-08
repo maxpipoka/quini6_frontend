@@ -18,5 +18,5 @@
 # Phase 5: Cleanup & Documentation
 
 - [ ] 5.1 Verify Lighthouse CI performance score >= 0.99 after changes
-- [ ] 5.2 Update `.env.example` with `VITE_SENTRY_DSN`, `VITE_PLAUSIBLE_DOMAIN`, `VITE_BUNDLE_ANALYZE` variables
+- [x] 5.2 Update `.env.example` with `VITE_SENTRY_DSN`, `VITE_PLAUSIBLE_DOMAIN`, `VITE_BUNDLE_ANALYZE` variables
 - [ ] 5.3 Verify rollback plan works: remove Sentry integration, Plausible script, health page, Sidebar item, dependencies, visualizer config

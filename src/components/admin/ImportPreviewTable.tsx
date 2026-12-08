@@ -99,18 +99,18 @@ export const ImportPreviewTable: React.FC<Props> = ({
 
   return (
     <div
-      className="overflow-x-auto rounded-lg border border-neutral-200 dark:border-neutral-700"
+      className="overflow-x-auto rounded-lg border border-border"
       data-testid="import-preview"
     >
       <table className="w-full text-sm" role="grid">
-        <thead className="dark:bg-neutral-800/50 bg-neutral-50">
+        <thead className="bg-surface/50">
           <tr>
             {columns.map((col) => (
               <th
                 key={col.id}
-                className={`px-3 py-2 text-left font-medium text-neutral-700 dark:text-neutral-300 ${
+                className={`px-3 py-2 text-left font-medium text-text-secondary ${
                   col.sortable
-                    ? 'cursor-pointer select-none hover:bg-neutral-100 dark:hover:bg-neutral-700'
+                    ? 'cursor-pointer select-none hover:bg-surface'
                     : ''
                 }`}
                 style={{ width: col.width }}
@@ -136,7 +136,7 @@ export const ImportPreviewTable: React.FC<Props> = ({
                       type="checkbox"
                       checked={allValidSelected}
                       onChange={(e) => handleToggleAllRows(e.target.checked)}
-                      className="size-4 rounded border-neutral-300 text-primary-600 focus:ring-2 focus:ring-primary-500"
+                      className="size-4 rounded border-border text-primary-500 focus:ring-2 focus:ring-primary-500"
                       aria-label="Seleccionar todas las filas válidas"
                     />
                   )}
@@ -145,7 +145,7 @@ export const ImportPreviewTable: React.FC<Props> = ({
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-neutral-200 dark:divide-neutral-700">
+        <tbody className="divide-y divide-border">
           {sortedRows.length === 0 ? (
             <tr>
               <td
@@ -160,49 +160,49 @@ export const ImportPreviewTable: React.FC<Props> = ({
               <React.Fragment key={row.rowNumber}>
                 <tr
                   className={`transition-colors ${
-                    row.isValid ? '' : 'dark:bg-error-900/10 bg-error-50'
+                    row.isValid ? '' : 'bg-error-50 dark:bg-error-900/10'
                   }`}
                 >
-                  <td className="px-3 py-2 text-neutral-900 dark:text-neutral-100">
+                  <td className="px-3 py-2 text-text-primary">
                     <input
                       type="checkbox"
                       checked={selectedRows.has(index)}
                       onChange={(e) => handleRowSelect(index, e.target.checked)}
-                      className="size-4 rounded border-neutral-300 text-primary-600 focus:ring-2 focus:ring-primary-500"
+                      className="size-4 rounded border-border text-primary-500 focus:ring-2 focus:ring-primary-500"
                       aria-label={`Seleccionar fila ${index + 1}`}
                       disabled={!row.isValid}
                     />
                   </td>
-                  <td className="px-3 py-2 text-neutral-900 dark:text-neutral-100">
+                  <td className="px-3 py-2 text-text-primary">
                     {row.rowNumber}
                   </td>
-                  <td className="px-3 py-2 text-neutral-900 dark:text-neutral-100">{row.date}</td>
+                  <td className="px-3 py-2 text-text-primary">{row.date}</td>
                   <td className="px-3 py-2">
-                    <span className="dark:bg-primary-900/30 inline-flex items-center rounded-full bg-primary-100 px-2 py-1 text-xs font-medium text-primary-800 dark:text-primary-200">
+                    <span className="inline-flex items-center rounded-full bg-primary-100 px-2 py-1 text-xs font-medium text-primary-700 dark:bg-primary-900/30 dark:text-primary-300">
                       {row.modality}
                     </span>
                   </td>
-                  <td className="px-3 py-2 text-neutral-900 dark:text-neutral-100">
+                  <td className="px-3 py-2 text-text-primary">
                     {row.tradicional?.join(' - ') ?? '-'}
                   </td>
-                  <td className="px-3 py-2 text-neutral-900 dark:text-neutral-100">
+                  <td className="px-3 py-2 text-text-primary">
                     {row.laSegunda?.join(' - ') ?? '-'}
                   </td>
-                  <td className="px-3 py-2 text-neutral-900 dark:text-neutral-100">
+                  <td className="px-3 py-2 text-text-primary">
                     {row.revancha?.join(' - ') ?? '-'}
                   </td>
-                  <td className="px-3 py-2 text-neutral-900 dark:text-neutral-100">
+                  <td className="px-3 py-2 text-text-primary">
                     {row.siempreSale?.join(' - ') ?? '-'}
                   </td>
-                  <td className="px-3 py-2 text-neutral-900 dark:text-neutral-100">
+                  <td className="px-3 py-2 text-text-primary">
                     {row.reintegro?.toString() ?? '-'}
                   </td>
                   <td className="px-3 py-2">
                     <span
                       className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-medium ${
                         row.isValid
-                          ? 'dark:bg-success-700/30 bg-success-100 text-success-700 dark:text-success-400'
-                          : 'dark:bg-error-900/30 bg-error-100 text-error-700 dark:text-error-400'
+                          ? 'bg-success-50 text-success-600 dark:bg-success-900/20 dark:text-success-400'
+                          : 'bg-error-50 text-error-600 dark:bg-error-900/20 dark:text-error-400'
                       }`}
                     >
                       {row.isValid ? (
@@ -221,7 +221,7 @@ export const ImportPreviewTable: React.FC<Props> = ({
                   <td className="px-3 py-2">
                     <button
                       onClick={() => handleExpandRow(String(row.rowNumber))}
-                      className="rounded p-1 transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                      className="rounded p-1 transition-colors hover:bg-surface-elevated"
                       aria-label={
                         expandedRows[String(row.rowNumber)]
                           ? 'Contraer detalles'
@@ -230,31 +230,31 @@ export const ImportPreviewTable: React.FC<Props> = ({
                       aria-expanded={expandedRows[String(row.rowNumber)]}
                     >
                       <ChevronDownIcon
-                        className={`size-4 text-neutral-500 transition-transform ${expandedRows[String(row.rowNumber)] ? 'rotate-180' : ''}`}
+                        className={`size-4 text-text-muted transition-transform ${expandedRows[String(row.rowNumber)] ? 'rotate-180' : ''}`}
                         aria-hidden={true}
                       />
                     </button>
                   </td>
                 </tr>
                 {expandedRows[String(row.rowNumber)] && row.errors.length > 0 && (
-                  <tr className="dark:bg-neutral-800/50 bg-neutral-50">
+                  <tr className="bg-surface/50">
                     <td colSpan={columns.length} className="px-4 py-3">
-                      <div className="ml-12 space-y-2 border-l-2 border-neutral-200 pl-4 dark:border-neutral-700">
-                        <p className="text-sm font-medium text-error-600 dark:text-error-400">
+                      <div className="ml-12 space-y-2 border-l-2 border-border pl-4">
+                        <p className="text-sm font-medium text-error-500">
                           Errores en fila {row.rowNumber}:
                         </p>
                         <ul className="space-y-1">
                           {row.errors.map((error, idx) => (
                             <li
                               key={idx}
-                              className="text-sm text-neutral-600 dark:text-neutral-400"
+                              className="text-sm text-text-secondary"
                             >
-                              <span className="font-mono text-error-600 dark:text-error-400">
+                              <span className="font-mono text-error-500">
                                 {error.field}:{' '}
                               </span>
                               {error.message}
                               {error.rawValue !== undefined && (
-                                <span className="ml-2 font-mono text-xs text-neutral-400 dark:text-neutral-500">
+                                <span className="ml-2 font-mono text-xs text-text-muted">
                                   (valor: {String(error.rawValue)})
                                 </span>
                               )}

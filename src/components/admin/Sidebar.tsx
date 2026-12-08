@@ -40,19 +40,19 @@ export function Sidebar({ isCollapsed = false, onToggle }: SidebarProps) {
             <li>
               <div className="flex items-center gap-3 rounded-lg px-3 py-2.5">
                 <div className="size-5 flex-shrink-0" aria-hidden="true" />
-                <div className="h-4 w-24 bg-neutral-200 dark:bg-neutral-700 animate-pulse rounded" />
+                <div className="h-4 w-24 bg-border animate-pulse rounded" />
               </div>
             </li>
             <li>
               <div className="flex items-center gap-3 rounded-lg px-3 py-2.5">
                 <div className="size-5 flex-shrink-0" aria-hidden="true" />
-                <div className="h-4 w-32 bg-neutral-200 dark:bg-neutral-700 animate-pulse rounded" />
+                <div className="h-4 w-32 bg-border animate-pulse rounded" />
               </div>
             </li>
           </ul>
         </nav>
         <div className="border-t border-border p-4">
-          <div className="h-12 w-full bg-neutral-200 dark:bg-neutral-700 animate-pulse rounded" />
+          <div className="h-12 w-full bg-border animate-pulse rounded" />
         </div>
       </aside>
     );
@@ -90,7 +90,7 @@ export function Sidebar({ isCollapsed = false, onToggle }: SidebarProps) {
               <a
                 href={href}
                 className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-text-secondary transition-colors hover:bg-surface hover:text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 ${
-                  currentPath === href ? 'bg-primary-500/10 text-primary-500' : ''
+                  currentPath === href ? 'bg-primary-100 text-primary-600 dark:bg-primary-900/30 dark:text-primary-400' : ''
                 }`}
                 title={collapsed ? label : undefined}
               >
@@ -106,7 +106,7 @@ export function Sidebar({ isCollapsed = false, onToggle }: SidebarProps) {
         {!collapsed && user && (
           <button
             onClick={handleLogout}
-            className="bg-error-500/10 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-text-secondary transition-colors hover:text-error-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-error-500 focus-visible:ring-offset-2"
+            className="bg-error-50 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-error-600 dark:bg-error-900/20 dark:text-error-400 transition-colors hover:bg-error-100 dark:hover:bg-error-900/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-error-500 focus-visible:ring-offset-2"
           >
             <LogOut className="size-5 flex-shrink-0" aria-hidden="true" />
             <span className="font-medium">Cerrar sesión</span>

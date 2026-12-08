@@ -105,9 +105,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             console.log('[AuthProvider] /me failed, clearing auth');
             clearAuth(setUser);
           }
-        } else if (response.status === 404) {
-          // Backend might not have refresh endpoint - try /me with existing access token
-          console.log('[AuthProvider] Refresh endpoint not found, trying /me with existing access token');
+        } else if (response.status === 404 || response.status === 401) {
+          // Backend might not have refresh endpoint (404) or refresh token invalid (401)
+          // Try /me with existing access token before clearing auth
+          console.log('[AuthProvider] Refresh unavailable (404/401), trying /me with existing access token');
           const existingAccessToken = getAccessToken();
           if (existingAccessToken) {
             try {

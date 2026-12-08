@@ -182,8 +182,8 @@ const { currentPath = '/' } = Astro.props;
   }
 
   function trapFocus(options) {
-    const { container, onEscape, onClose } = options;
-    let previouslyFocusedElement = null;
+    const { container, onEscape, onClose, previouslyFocusedElement: initialFocusedElement } = options;
+    let previouslyFocusedElement = initialFocusedElement ?? null;
     let focusableElements = [];
 
     function updateFocusableElements() {
@@ -224,8 +224,11 @@ const { currentPath = '/' } = Astro.props;
     }
 
     function initialize() {
-      // Store previously focused element
-      previouslyFocusedElement = document.activeElement;
+      // Store previously focused element (passed in or current active)
+      // If not provided, capture current active element
+      if (previouslyFocusedElement === null) {
+        previouslyFocusedElement = document.activeElement;
+      }
 
       // Get initial focusable elements
       updateFocusableElements();
@@ -295,6 +298,7 @@ const { currentPath = '/' } = Astro.props;
           cleanupFocusTrap();
           cleanupFocusTrap = null;
         }
+        // Focus restoration handled by trapFocus cleanup
       };
 
       const openMenu = () => {
@@ -305,9 +309,10 @@ const { currentPath = '/' } = Astro.props;
         // Activate focus trap
         cleanupFocusTrap = trapFocus({
           container: mobileMenu,
+          previouslyFocusedElement: menuToggle,
           onEscape: () => {
             closeMenu();
-            restoreFocus(menuToggle);
+            // restoreFocus called by trapFocus cleanup
           },
           onClose: () => {
             // Cleanup is handled by closeMenu
