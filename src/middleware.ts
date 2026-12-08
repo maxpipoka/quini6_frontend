@@ -17,9 +17,11 @@ const PUBLIC_PATHS = [
 
 // Helper to get the correct origin from request headers (handles Vercel/proxy environments)
 function getOrigin(request: Request): string {
-  const proto = request.headers.get('x-forwarded-proto') ?? 'https';
   const host = request.headers.get('x-forwarded-host') ?? request.headers.get('host');
   if (host) {
+    // Detect local development (localhost) to force http
+    const isLocal = host.includes('localhost') || host.includes('127.0.0.1');
+    const proto = isLocal ? 'http' : (request.headers.get('x-forwarded-proto') ?? 'https');
     return `${proto}://${host}`;
   }
   // Fallback to URL origin (works in local dev)

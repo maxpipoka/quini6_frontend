@@ -82,8 +82,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const timeoutId = setTimeout(() => controller.abort(), 5000);
 
       try {
-        console.log('[AuthProvider] Calling /api/auth/refresh');
-        const response = await fetch('/api/auth/refresh', {
+        console.log('[AuthProvider] Calling /api/admin/auth/refresh');
+        const response = await fetch('/api/admin/auth/refresh', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -103,8 +103,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setStoredRefreshToken(data.refreshToken);
 
           // Fetch user profile
-          console.log('[AuthProvider] Calling /api/auth/me');
-          const meResponse = await fetch('/api/auth/me', {
+          console.log('[AuthProvider] Calling /api/admin/auth/me');
+          const meResponse = await fetch('/api/admin/auth/me', {
             headers: {
               Authorization: `Bearer ${data.accessToken}`,
             },
@@ -133,7 +133,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const existingAccessToken = getAccessToken();
           if (existingAccessToken) {
             try {
-              const meResponse = await fetch('/api/auth/me', {
+              const meResponse = await fetch('/api/admin/auth/me', {
                 headers: {
                   Authorization: `Bearer ${existingAccessToken}`,
                 },
@@ -168,7 +168,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const existingAccessToken = getAccessToken();
         if (existingAccessToken) {
           try {
-            const meResponse = await fetch('/api/auth/me', {
+            const meResponse = await fetch('/api/admin/auth/me', {
               headers: {
                 Authorization: `Bearer ${existingAccessToken}`,
               },
@@ -216,7 +216,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const refreshToken = getStoredRefreshToken();
       if (accessToken && refreshToken) {
         // Try to get user from /me
-        fetch('/api/auth/me', {
+        fetch('/api/admin/auth/me', {
           headers: {
             Authorization: `Bearer ${accessToken}`,
           },
@@ -320,7 +320,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const storedRefreshToken = getStoredRefreshToken();
     if (storedRefreshToken) {
       try {
-        await fetch('/api/auth/logout-all', {
+        await fetch('/api/admin/auth/logout-all', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
