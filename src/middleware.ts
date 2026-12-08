@@ -15,8 +15,19 @@ const PUBLIC_PATHS = [
   '/admin/health',
 ];
 
+// Helper to get the correct origin from request headers (handles Vercel/proxy environments)
+function getOrigin(request: Request): string {
+  const proto = request.headers.get('x-forwarded-proto') ?? 'https';
+  const host = request.headers.get('x-forwarded-host') ?? request.headers.get('host');
+  if (host) {
+    return `${proto}://${host}`;
+  }
+  // Fallback to URL origin (works in local dev)
+  return new URL(request.url).origin;
+}
+
 export const onRequest = defineMiddleware(async (context, next) => {
-  const { url, cookies, redirect } = context;
+  const { url, cookies, redirect, request } = context;
   const pathname = url.pathname;
 
   // Extract request ID from incoming headers for Sentry correlation
@@ -86,7 +97,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
     if (!refreshTokenCookie?.value && !hasBearerToken && !hasTestSession) {
       console.log('[Middleware] NO SESSION - Redirecting to /admin/login');
       // Redirect to login page with current path as redirect parameter
-      const loginUrl = new URL('/admin/login', url.origin);
+      // Use getOrigin to handle Vercel/proxy environments correctly
+      const origin = getOrigin(request);
+      const loginUrl = new URL('/admin/login', origin);
       loginUrl.searchParams.set('redirect', pathname);
       return redirect(loginUrl.toString(), 302);
     }
